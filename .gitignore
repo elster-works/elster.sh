@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+.astro/
+.pnpm-home/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+
+.direnv/

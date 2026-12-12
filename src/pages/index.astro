@@ -1,0 +1,84 @@
+---
+import "@fontsource/instrument-serif/latin-400-italic.css"
+import "@fontsource/ibm-plex-mono/latin-400.css"
+import "../style.css"
+
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Elster Works</title>
+    <meta name="description" content="Software by Michael (Zekurio)." />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <script is:inline>
+      if (localStorage.getItem("sky") === "day") document.documentElement.classList.add("day")
+    </script>
+  </head>
+  <body>
+    <canvas class="scene" aria-hidden="true"></canvas>
+    <header>
+      <img class="mark" src="/magpie.svg" alt="" width="56" height="48" />
+      <button id="theme" hidden aria-label="Daylight" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g class="sun"><circle cx="12" cy="12" r="4" /><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g>
+          <path class="moon" d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>
+        </svg>
+      </button>
+      <button id="about" aria-expanded="false" aria-controls="studio" hidden><span>About</span> <span class="plus" aria-hidden="true"></span></button>
+    </header>
+    <main>
+      <h1 id="title">Elster Works</h1>
+      <p id="studio" hidden>
+        I am <a href="https://zekurio.me">Michael</a>. This will be home to my bigger open-source projects.
+      </p>
+    </main>
+    <footer>
+      <a href="https://zekurio.me">zekurio.me
+        <svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"/></svg>
+      </a>
+      <button id="audio" hidden aria-pressed="false" aria-label="Ambient sound">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        Sound <span id="state">off</span>
+      </button>
+    </footer>
+    <script>
+      import { toggleSound } from "../sound"
+      import "../landscape"
+      const about = document.querySelector<HTMLButtonElement>("#about")!
+      const studio = document.querySelector<HTMLElement>("#studio")!
+      const title = document.querySelector<HTMLElement>("#title")!
+      about.hidden = false
+      function showAbout(open: boolean) {
+        about.setAttribute("aria-expanded", String(open))
+        about.querySelector("span")!.textContent = open ? "Close" : "About"
+        title.hidden = open
+        studio.hidden = !open
+      }
+      about.onclick = () => showAbout(Boolean(studio.hidden))
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !studio.hidden) {
+          showAbout(false)
+          about.focus()
+        }
+      })
+      const theme = document.querySelector<HTMLButtonElement>("#theme")!
+      const sky = document.documentElement.classList
+      theme.hidden = false
+      theme.setAttribute("aria-pressed", String(sky.contains("day")))
+      theme.onclick = () => {
+        const day = sky.toggle("day")
+        theme.setAttribute("aria-pressed", String(day))
+        localStorage.setItem("sky", day ? "day" : "night")
+      }
+      const audio = document.querySelector<HTMLButtonElement>("#audio")!
+      audio.hidden = !window.AudioContext
+      audio.onclick = async () => {
+        const playing = await toggleSound()
+        audio.setAttribute("aria-pressed", String(playing))
+        document.querySelector("#state")!.textContent = playing ? "on" : "off"
+      }
+    </script>
+  </body>
+</html>
