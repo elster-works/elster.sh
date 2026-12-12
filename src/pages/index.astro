@@ -10,19 +10,56 @@ import "../style.css"
     <meta name="description" content="Software by Michael (Zekurio)." />
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <script is:inline>
-      if (localStorage.getItem("sky") === "day") document.documentElement.classList.add("day")
+      // Resolve the palette before the browser paints the page.
+      {
+        const root = document.documentElement
+        const light = matchMedia("(prefers-color-scheme: light)")
+        let mode = "system"
+        try {
+          const saved = localStorage.getItem("sky")
+          if (saved === "day" || saved === "night") mode = saved
+        } catch {
+          // Storage may be disabled.
+        }
+        function applyTheme() {
+          root.dataset.theme = mode
+          root.classList.toggle("day", mode === "system" ? light.matches : mode === "day")
+        }
+        applyTheme()
+        light.addEventListener("change", applyTheme)
+        document.addEventListener("DOMContentLoaded", () => {
+          const theme = document.getElementById("theme")
+          theme.value = mode
+          theme.onchange = () => {
+            mode = theme.value
+            applyTheme()
+            try {
+              if (mode === "system") localStorage.removeItem("sky")
+              else localStorage.setItem("sky", mode)
+            } catch {
+              // Keep the selection for this page even without storage.
+            }
+          }
+        })
+      }
     </script>
   </head>
   <body>
     <canvas class="scene" aria-hidden="true"></canvas>
     <header>
       <img class="mark" src="/magpie.svg" alt="" width="56" height="48" />
-      <button id="theme" disabled aria-label="Daylight" aria-pressed="false">
+      <label class="theme">
+        <select id="theme" aria-label="Color theme" title="Color theme">
+          <option value="system">System</option>
+          <option value="day">Light</option>
+          <option value="night">Dark</option>
+        </select>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g class="system"><circle cx="12" cy="12" r="8.5" /><path fill="currentColor" d="M12 3.5a8.5 8.5 0 0 0 0 17Z" /></g>
           <g class="sun"><circle cx="12" cy="12" r="4" /><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g>
           <path class="moon" d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>
         </svg>
-      </button>
+      </label>
       <button id="about" aria-expanded="false" aria-controls="studio" disabled><span>About</span> <span class="plus" aria-hidden="true"></span></button>
     </header>
     <main>
@@ -60,15 +97,6 @@ import "../style.css"
           about.focus()
         }
       })
-      const theme = document.querySelector<HTMLButtonElement>("#theme")!
-      const sky = document.documentElement.classList
-      theme.disabled = false
-      theme.setAttribute("aria-pressed", String(sky.contains("day")))
-      theme.onclick = () => {
-        const day = sky.toggle("day")
-        theme.setAttribute("aria-pressed", String(day))
-        localStorage.setItem("sky", day ? "day" : "night")
-      }
       const audio = document.querySelector<HTMLButtonElement>("#audio")!
       audio.disabled = !window.AudioContext
       audio.onclick = async () => {
