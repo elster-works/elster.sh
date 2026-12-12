@@ -1,3 +1,16 @@
+/* Embed the two Latin faces so the first layout has the final glyphs. */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?inline")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?inline")
+    format("woff2");
+}
+
 :root {
   --ink: #f2f0e9;
   --sky: #101115;
@@ -28,7 +41,6 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-
   pointer-events: none;
   z-index: -1;
 }
@@ -108,6 +120,8 @@ h1,
   letter-spacing: -0.012em;
 }
 #state {
+  min-width: 3.2ch;
+  text-align: left;
   margin-left: -0.25em;
 }
 .wave {
