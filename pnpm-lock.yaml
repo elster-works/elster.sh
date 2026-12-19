@@ -16,6 +16,9 @@ importers:
 
   .:
     dependencies:
+      '@elster-works/brand':
+        specifier: https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d
+        version: d0ed0c448499faa4afe51118a26469cf6d0d017d@https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d
       astro:
         specifier: ^7.2.8
         version: 7.2.8(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@types/node@26.1.0)(yaml@2.9.1)
@@ -23,9 +26,6 @@ importers:
       '@astrojs/check':
         specifier: ^0.9.10
         version: 0.9.10(@emnapi/runtime@1.11.1)(prettier@3.9.9)(typescript@6.0.3)
-      '@fontsource-variable/jost':
-        specifier: 5.3.1
-        version: 5.3.1
       '@fontsource/cormorant-garamond':
         specifier: 5.3.1
         version: 5.3.1
@@ -618,9 +618,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource-variable/jost@5.3.1':
-    resolution: {integrity: sha512-G0jKj36J7k8vSCp+akdgGceSJBe8bRifYdB620zScwvh9YU1hdlFa3CSRVQ8LmMhdsCy+MRZWB3X8eyf+wvCaw==}
 
   '@fontsource/cormorant-garamond@5.3.1':
     resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
@@ -1386,6 +1383,10 @@ packages:
   csso@5.0.5:
     resolution: {integrity: sha512-0LrrStPOdJj+SPCCrGhzryycLjwcgUSHBtxNA8aIDxf0GLsRh1cKYhB00Gd1lDOS4yGH69+SNn13+TWbVHETFQ==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0, npm: '>=7.0.0'}
+
+  d0ed0c448499faa4afe51118a26469cf6d0d017d@https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d:
+    resolution: {tarball: https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d}
+    version: 0.0.0
 
   defu@6.1.7:
     resolution: {integrity: sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==}
@@ -2726,8 +2727,6 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/jost@5.3.1': {}
-
   '@fontsource/cormorant-garamond@5.3.1': {}
 
   '@img/colour@1.1.0': {}
@@ -3372,6 +3371,8 @@ snapshots:
   csso@5.0.5:
     dependencies:
       css-tree: 2.2.1
+
+  d0ed0c448499faa4afe51118a26469cf6d0d017d@https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d: {}
 
   defu@6.1.7: {}
 

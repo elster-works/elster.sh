@@ -1,32 +1,30 @@
+@import "@elster-works/brand/tokens/palette.css";
+
 /* Embed the two Latin faces so the first layout has the final glyphs. */
 @font-face {
   font-family: "Elster Orbit";
   font-weight: 200 500;
-  src: url("./fonts/ElsterOrbit.woff2?inline") format("woff2");
+  src: url("@elster-works/brand/fonts/web/ElsterOrbit.woff2?inline")
+    format("woff2");
 }
 @font-face {
   font-family: "Elster Mono";
-  src: url("./fonts/ElsterMono-Regular.woff2?inline") format("woff2");
+  src: url("@elster-works/brand/fonts/web/ElsterMono-Regular.woff2?inline")
+    format("woff2");
 }
 
 :root {
   color-scheme: dark;
-  --ink: #f2f0e9;
-  --sky: #101115;
-  --accent: #94ddff;
   --edge: clamp(24px, 4.5vw, 88px);
   --inset: clamp(20px, 5vh, 68px);
-  color: var(--ink);
-  background: var(--sky);
+  color: var(--ew-text);
+  background: var(--ew-surface);
   font:
     400 clamp(13px, 1vw, 16px) "Elster Mono",
     monospace;
 }
-.day {
+[data-ew-theme="day"] {
   color-scheme: light;
-  --ink: #081527;
-  --sky: #edeae2;
-  --accent: #9c1329;
 }
 body {
   margin: 0;
@@ -44,8 +42,8 @@ body {
   pointer-events: none;
   z-index: -1;
 }
-.day .mark {
-  filter: brightness(0.12);
+[data-ew-theme="day"] .mark {
+  content: url("@elster-works/brand/assets/magpie-on-light.svg?inline");
 }
 :root:not([data-theme="system"]) .system,
 :root:not([data-theme="day"]) .sun,
@@ -91,7 +89,7 @@ footer a {
 }
 button:hover,
 a:hover {
-  color: var(--accent);
+  color: var(--ew-accent);
 }
 :focus-visible {
   outline: 2px solid currentColor;
