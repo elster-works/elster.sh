@@ -23,7 +23,7 @@ import "../style.css"
         }
         function applyTheme() {
           root.dataset.theme = mode
-          root.classList.toggle("day", mode === "system" ? light.matches : mode === "day")
+          root.dataset.ewTheme = mode === "system" ? (light.matches ? "day" : "night") : mode
         }
         applyTheme()
         light.addEventListener("change", applyTheme)

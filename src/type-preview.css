@@ -24,8 +24,8 @@
   gap: 1em;
   white-space: pre;
   font-size: 13px;
-  accent-color: var(--accent);
-  background: var(--sky);
+  accent-color: var(--ew-accent);
+  background: var(--ew-surface);
   padding: 0 12px;
 }
 #type-picker[hidden],

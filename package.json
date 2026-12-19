@@ -17,11 +17,11 @@
     "deploy": "pnpm run build && wrangler deploy"
   },
   "dependencies": {
+    "@elster-works/brand": "https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d",
     "astro": "^7.2.8"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@fontsource-variable/jost": "5.3.1",
     "@fontsource/cormorant-garamond": "5.3.1",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.72.0",

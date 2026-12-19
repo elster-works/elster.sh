@@ -9,9 +9,9 @@ function printLandscape() {
   canvas.width = Math.round(width * scale)
   canvas.height = Math.round(height * scale)
   ctx.scale(scale, scale)
-  const day = document.documentElement.classList.contains("day")
-  const paper = day ? "#edeae2" : "#101115"
-  const ink = day ? "#243444" : "#98c4d2"
+  const palette = getComputedStyle(document.documentElement)
+  const paper = palette.getPropertyValue("--ew-surface").trim()
+  const ink = palette.getPropertyValue("--ew-water").trim()
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, width, height)
   const pitch = Math.min(7, Math.max(4.5, width / 215))
@@ -89,7 +89,7 @@ function printLandscape() {
   ctx.beginPath()
   ctx.arc(width / 2, height * 0.26, radius, 0, Math.PI * 2)
   ctx.clip()
-  const vermilion = day ? "#d83128" : "#fa4337"
+  const vermilion = palette.getPropertyValue("--ew-sun").trim()
   ctx.fillStyle = vermilion
   ctx.beginPath()
   for (let i = 0; i < red.length; i += 3) dot(red[i], red[i + 1], red[i + 2])
@@ -189,5 +189,5 @@ updateMotion()
 
 new ResizeObserver(printLandscape).observe(canvas)
 new MutationObserver(printLandscape).observe(document.documentElement, {
-  attributeFilter: ["class"],
+  attributeFilter: ["data-ew-theme"],
 })

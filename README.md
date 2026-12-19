@@ -17,16 +17,19 @@ GitHub Actions deploys pushes to `main` to [elster.sh](https://elster.sh). The b
 
 To check a change locally, run `pnpm typecheck`, `pnpm lint`, and `pnpm run build`.
 
-## Typography
+## Brand assets
 
-Elster Serif is a modified Cormorant Garamond Medium Italic with custom E and W capitals. Its [SIL Open Font License](public/fonts/ElsterSerif-OFL.txt) ships with the site. Elster Mono is an original 5×7 pixel design covering printable ASCII.
+The pinned `@elster-works/brand` dependency supplies Orbit, Mono, the magpie, favicon, Orbit license and [color tokens](https://github.com/elster-works/brand/tree/main/tokens). Astro embeds both web fonts and the light-background mark, then generates `/magpie.svg`, `/favicon.svg` and `/fonts/ElsterOrbit-OFL.txt`. Visitors load everything from the site.
 
-The site embeds the checked-in WOFF2 files. After installing the project dependencies, regenerate both fonts with Python, FontTools, Brotli and skia-pathops.
+Edit shared artwork and font sources in [elster-works/brand](https://github.com/elster-works/brand). To pick up a new revision, replace `<commit>` below with its full commit SHA and commit the updated manifest and lockfile together.
 
 ```sh
-nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [ p.fonttools p.brotli p.skia-pathops ])' -c python3 scripts/fonts.py
+pnpm add "@elster-works/brand@https://codeload.github.com/elster-works/brand/tar.gz/<commit>"
+pnpm run build
 ```
 
-Elster Orbit is the homepage's variable sans, derived from Jost under the [SIL Open Font License](public/fonts/ElsterOrbit-OFL.txt). Its weight axis runs from 200 to 500. The title uses Light (300) with 0.58em tracking. About uses Regular (400). Rebuild Orbit with the same Python environment by running `python3 scripts/orbit.py`.
+## Typography
 
-During local development, visit `/?type=orbit` to adjust the title weight and spacing. Press H to hide or restore the controls. Changes are temporary. Set `--title-weight` and `--tracking` in `src/style.css` to change the defaults.
+The title uses Orbit Light (300) with 0.58em tracking. About uses Regular (400). During local development, visit `/?type=orbit` to adjust the title weight and spacing. Press H to hide or restore the controls. Changes are temporary. Set `--title-weight` and `--tracking` in `src/style.css` to change the defaults.
+
+The experimental faces in the comparison stay local to this project. To regenerate the preview serif, run `python3 scripts/fonts.py` with FontTools and Brotli installed.
