@@ -107,5 +107,6 @@ import "../style.css"
         document.querySelector("#state")!.textContent = playing ? "on" : "off"
       }
     </script>
+    {import.meta.env.DEV && <script is:inline type="module" src="/src/type-preview.ts"></script>}
   </body>
 </html>
