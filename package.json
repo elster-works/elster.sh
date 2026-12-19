@@ -17,12 +17,12 @@
     "deploy": "pnpm run build && wrangler deploy"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@fontsource/instrument-serif": "^5.3.1",
     "astro": "^7.2.8"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@fontsource-variable/jost": "5.3.1",
+    "@fontsource/cormorant-garamond": "5.3.1",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.72.0",
     "oxlint-tsgolint": "^0.24.0",

@@ -1,0 +1,103 @@
+@font-face {
+  font-family: Industrial;
+  font-weight: 500;
+  src: url("/src/fonts/industrial/face.woff2");
+}
+@font-face {
+  font-family: Technical;
+  src: url("/src/fonts/technical/face.woff2");
+}
+@font-face {
+  font-family: "Elster Serif";
+  font-weight: 500;
+  font-style: italic;
+  src: url("/src/fonts/ElsterSerif-Italic.woff2");
+}
+
+#type-picker {
+  position: fixed;
+  top: var(--inset);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  white-space: pre;
+  font-size: 13px;
+  accent-color: var(--accent);
+  background: var(--sky);
+  padding: 0 12px;
+}
+#type-picker[hidden],
+#type-picker label[hidden] {
+  display: none;
+}
+#type-picker label {
+  display: grid;
+  gap: 4px;
+}
+#type-picker input {
+  width: 110px;
+  margin: 0;
+}
+@media (max-width: 860px) {
+  #type-picker {
+    top: auto;
+    bottom: calc(var(--inset) + 44px);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 12px;
+    padding-bottom: 10px;
+  }
+  #type-picker button {
+    grid-column: span 2;
+    justify-content: center;
+  }
+}
+
+[data-face="industrial"] {
+  --face: Industrial;
+  --weight: 500;
+  --spacing: -0.024em;
+  --size: 8.5vw;
+  --portrait: 16vw;
+}
+[data-face="technical"] {
+  --face: Technical;
+  --spacing: -0.027em;
+  --size: 6.7vw;
+  --portrait: 13.2vw;
+}
+[data-face="geometric"] {
+  --face: "Elster Orbit";
+  --spacing: 0.025em;
+  --size: 7vw;
+  --portrait: 14vw;
+}
+[data-face="original"] {
+  --face: "Elster Serif";
+  --weight: 500;
+  --spacing: -0.022em;
+  --size: 9vw;
+  --portrait: 17vw;
+  --style: italic;
+}
+[data-face]:not([data-face="orbit"], [data-face="wide"]) {
+  h1,
+  #studio {
+    font-family: var(--face), sans-serif;
+    font-weight: var(--weight, 400);
+    font-style: var(--style, normal);
+  }
+  h1 {
+    text-transform: none;
+    padding: 0;
+    letter-spacing: var(--spacing);
+    font-size: min(var(--size), 13vh);
+  }
+  @media (max-aspect-ratio: 1/1) {
+    h1 {
+      font-size: var(--portrait);
+    }
+  }
+}
