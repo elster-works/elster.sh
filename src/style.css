@@ -1,14 +1,13 @@
 /* Embed the two Latin faces so the first layout has the final glyphs. */
 @font-face {
-  font-family: "Instrument Serif";
+  font-family: "Elster Serif";
   font-style: italic;
-  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?inline")
-    format("woff2");
+  font-weight: 500;
+  src: url("./fonts/ElsterSerif-Italic.woff2?inline") format("woff2");
 }
 @font-face {
-  font-family: "IBM Plex Mono";
-  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?inline")
-    format("woff2");
+  font-family: "Elster Mono";
+  src: url("./fonts/ElsterMono-Regular.woff2?inline") format("woff2");
 }
 
 :root {
@@ -21,7 +20,7 @@
   color: var(--ink);
   background: var(--sky);
   font:
-    400 clamp(12px, 1vw, 16px) "IBM Plex Mono",
+    400 clamp(13px, 1vw, 16px) "Elster Mono",
     monospace;
 }
 .day {
@@ -118,9 +117,9 @@ h1,
 #studio {
   margin: 0;
   font:
-    italic 400 min(9vw, 14vh) / 1 "Instrument Serif",
+    italic 500 min(9vw, 14vh) / 1 "Elster Serif",
     serif;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.022em;
 }
 #state {
   min-width: 3.2ch;
@@ -165,10 +164,10 @@ h1,
   transform: rotate(45deg);
 }
 #studio {
-  max-width: min(32ch, 84vw);
+  max-width: min(44ch, 84vw);
   margin: 0 auto;
-  font-size: min(4.2vw, 5.3vh);
-  line-height: 1.12;
+  font-size: min(3vw, 4.2vh);
+  line-height: 1.2;
   text-wrap: balance;
 }
 @media (max-aspect-ratio: 1/1) {
@@ -189,7 +188,7 @@ h1,
 }
 @media (max-width: 480px) {
   footer {
-    font-size: 11px;
+    font-size: 12px;
   }
   :root {
     --inset: 24px;
