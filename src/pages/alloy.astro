@@ -1,0 +1,173 @@
+---
+import "../alloy/alloy.css"
+import Wordmark from "../alloy/Wordmark.astro"
+import Page from "../layouts/Page.astro"
+import ThemeButton from "../layouts/ThemeButton.astro"
+
+const version = "1.0.0-rc.3"
+// The elster-works package on ghcr.io is not public yet, so pull this one.
+const image = `ghcr.io/zekurio/alloy:${version}`
+const source = "https://github.com/elster-works/alloy"
+const docs = `${source}/blob/main/docs`
+
+const nixos = `{
+  inputs.alloy.url = "github:elster-works/alloy/v${version}";
+
+  # In your system configuration:
+  imports = [ inputs.alloy.nixosModules.default ];
+
+  services.alloy-server = {
+    enable = true;
+    publicServerUrl = "https://alloy.example.com";
+    openFirewall = true;
+  };
+}`
+
+const compose = `services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: alloy
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: alloy
+    volumes:
+      - alloy-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alloy -d alloy"]
+      interval: 5s
+      retries: 10
+
+  alloy:
+    image: ${image}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:2552:2552"
+    environment:
+      PUBLIC_SERVER_URL: https://alloy.example.com
+      DATABASE_URL: postgresql://alloy:change-me@postgres:5432/alloy?sslmode=disable
+      ALLOY_TRUSTED_PROXIES: 127.0.0.1,::1,172.16.0.0/12
+    volumes:
+      - alloy-data:/data
+
+volumes:
+  alloy-pg:
+  alloy-data:`
+
+const recipes = [
+  { id: "nixos", name: "NixOS", code: nixos },
+  { id: "compose", name: "Docker Compose", code: compose },
+]
+---
+<Page
+  title="Alloy, self-hosted game clips"
+  description="An open-source alternative to Medal.tv. Upload, trim and share game clips and screenshots from a server you run."
+  image="/og-alloy.png"
+  icon="/alloy.svg"
+  brand="alloy"
+>
+  <div id="hero">
+    <div id="stage">
+      <canvas class="scene" tabindex="-1" aria-label="A magpie flying over a lake"></canvas>
+      <header>
+        <a href="/alloy" aria-label="Alloy"><Wordmark /></a>
+        <nav>
+          <a href="/#funkbild">Elster Works</a>
+          <a href={`${source}#server`}>Docs</a>
+          <a href={source}>Source</a>
+        </nav>
+        <ThemeButton />
+      </header>
+      <div id="pitch">
+        <h1>Your clips, on your own server</h1>
+        <p>Alloy is an open-source alternative to Medal.tv. Upload, trim and share game clips and screenshots without handing them to anyone else.</p>
+        <a class="button" href="#run">Run Alloy</a>
+      </div>
+    </div>
+    <section id="replay" aria-label="Replay buffer demo">
+      <div id="track">
+        <canvas id="strip" aria-hidden="true"></canvas>
+        <div id="keep">
+          <span data-edge="start" role="slider" tabindex="-1" aria-label="Clip start" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"></span>
+          <span data-edge="end" role="slider" tabindex="-1" aria-label="Clip end" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"></span>
+        </div>
+        <i id="playhead" aria-hidden="true"></i>
+      </div>
+      <div id="controls">
+        <button id="fly" class="button quiet" type="button">Fly the magpie</button>
+        <p id="say" role="status">The buffer always holds the last 12 seconds.</p>
+        <button id="clip" class="button" type="button">Clip that</button>
+      </div>
+    </section>
+  </div>
+
+  <main>
+    <section id="library">
+      <h2>One library for you and your friends</h2>
+      <p>Everyone on your server gets a profile. Browse by game, person or tag, and keep each clip private, unlisted or public.</p>
+      <figure>
+        <img class="for-night" src="/alloy/library-dark.webp" width="2720" height="1700" alt="The Alloy clip feed in its dark theme, with a grid of clips, their games and authors." loading="lazy" />
+        <img class="for-day" src="/alloy/library-light.webp" width="2720" height="1700" alt="The Alloy clip feed in its light theme, with a grid of clips, their games and authors." loading="lazy" />
+        <figcaption>A real Alloy server with made-up friends. The clips were all recorded on this website.</figcaption>
+      </figure>
+    </section>
+
+    <section id="facts">
+      <h2>What it handles</h2>
+      <dl>
+        <div><dt>Uploads</dt><dd>MP4 clips in H.264, HEVC or AV1, HDR included. Screenshots in PNG, JPEG or WebP.</dd></div>
+        <div><dt>Encoding</dt><dd>1080p, 720p and 480p unless you change the ladder. Runs on the CPU, NVENC, Quick Sync, VA-API or VideoToolbox. Private drafts wait until you trim or publish them.</dd></div>
+        <div><dt>Games</dt><dd>Add a SteamGridDB key for names and artwork. An <a href={`${source}/tree/main/machine-learning`}>optional classifier</a> looks at the frames and suggests the game.</dd></div>
+        <div><dt>Sign-in</dt><dd>Passkeys, or <a href={`${docs}/oidc.md`}>your own OpenID Connect provider</a>. Invite people with one-time links.</dd></div>
+        <div><dt>Permissions</dt><dd>Groups decide who can upload, moderate or run the place, and <a href={`${docs}/permissions.md`}>how much storage</a> they get.</dd></div>
+        <div><dt>Announcements</dt><dd>New public clips post to Discord or Fluxer with a preview, or to any URL as signed JSON.</dd></div>
+      </dl>
+    </section>
+
+    <section id="run">
+      <div>
+        <h2>Run it</h2>
+        <p>One Go server, a PostgreSQL database and a folder for your clips. Both recipes set up the database. You bring a domain with HTTPS.</p>
+        <p>Then open the server in your browser and create the first account. It becomes the admin.</p>
+        <p class="aside">Version 1.0 is a release candidate, so expect sharp edges. It needs a fresh install and refuses databases from older versions.</p>
+        <p><a href={`${docs}/deployment.md`}>Read the deployment guide</a></p>
+      </div>
+      <div id="recipes">
+        <div role="tablist" aria-label="Install method">
+          {recipes.map(({ id, name }, index) => (
+            <button type="button" role="tab" id={`tab-${id}`} aria-controls={id} aria-selected={index === 0 ? "true" : "false"} tabindex={index ? -1 : 0}>{name}</button>
+          ))}
+          <button type="button" id="copy">Copy</button>
+        </div>
+        {recipes.map(({ id, code }) => (
+          <pre id={id} role="tabpanel" aria-labelledby={`tab-${id}`} tabindex="0"><code>{code}</code></pre>
+        ))}
+      </div>
+    </section>
+
+    <section id="record">
+      <div>
+        <h2>Bring your own recorder</h2>
+        <p>Alloy doesn't capture your screen. Use the NVIDIA App, AMD Adrenalin, OBS Studio, GPU Screen Recorder or anything else that saves MP4s, and <a href={`${docs}/recording.md`}>set it up like this</a>.</p>
+        <p><a href="https://github.com/elster-works/alloy-sync">Alloy Sync</a> watches the folder and uploads each new recording as a private draft. It never changes or deletes the files on your disk.</p>
+      </div>
+      <figure>
+        <img class="for-night" src="/alloy/sync-dark.webp" width="1800" height="1084" alt="Alloy Sync listing recording folders, each with a switch for uploads." loading="lazy" />
+        <img class="for-day" src="/alloy/sync-light.webp" width="1800" height="1084" alt="Alloy Sync listing recording folders, each with a switch for uploads." loading="lazy" />
+      </figure>
+    </section>
+  </main>
+
+  <footer>
+    <a class="studio" href="/"><img src="/magpie.svg" alt="" width="56" height="48" />Elster Works</a>
+    <a href={`${source}/issues/new/choose`}>Report a bug</a>
+    <a href={`${source}/blob/main/LICENSE`}>MIT license</a>
+  </footer>
+  <script>
+    import "../alloy/demo"
+    import "../alloy/recipes"
+  </script>
+</Page>

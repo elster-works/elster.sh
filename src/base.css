@@ -17,12 +17,18 @@
   color-scheme: dark;
   --edge: clamp(20px, 4.5vw, 88px);
   --inset: clamp(16px, 3.4vh, 40px);
+  /* Alloy's accent, from elster-works/alloy-brand. */
+  --alloy: #b4a1fc;
   --mono: 400 clamp(13px, 1vw, 16px) "Elster Mono", monospace;
   color: var(--ew-text);
   background: var(--ew-surface);
 }
 [data-ew-theme="day"] {
   color-scheme: light;
+  --alloy: #654abb;
+}
+@view-transition {
+  navigation: auto;
 }
 body {
   margin: 0;
@@ -62,4 +68,9 @@ button:hover {
   display: grid;
   place-items: center;
   width: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }

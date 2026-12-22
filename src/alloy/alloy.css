@@ -1,0 +1,422 @@
+@font-face {
+  font-family: "Mona Sans";
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2")
+    format("woff2");
+}
+
+/* Alloy's own palette, from elster-works/alloy-brand. */
+html[data-brand="alloy"] {
+  --ew-surface: #0b0a0f;
+  --ew-text: #fafafa;
+  --ew-water: #8d86ad;
+  --accent: var(--alloy);
+  --on-accent: #100d1b;
+  --raised: #17151e;
+  --muted: #b9b5c6;
+  scroll-behavior: smooth;
+}
+html[data-brand="alloy"][data-ew-theme="day"] {
+  --ew-surface: #fcfcfd;
+  --ew-text: #303030;
+  --ew-water: #524a72;
+  --on-accent: #ffffff;
+  --raised: #f0eef7;
+  --muted: #5d5a68;
+}
+body {
+  font:
+    400 clamp(16px, 1.2vw, 19px) / 1.55 "Mona Sans",
+    sans-serif;
+}
+h1,
+h2 {
+  margin: 0;
+  font-weight: 780;
+  font-stretch: 118%;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+main a {
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--alloy);
+}
+.button {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 1.3em;
+  border-radius: 10px;
+  background: var(--alloy);
+  color: var(--on-accent);
+  font-weight: 640;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:hover {
+  color: var(--on-accent);
+  background: color-mix(in oklab, var(--alloy), var(--ew-text) 22%);
+}
+.quiet {
+  background: var(--raised);
+  color: var(--ew-text);
+}
+.quiet:hover {
+  color: var(--ew-text);
+  background: color-mix(in oklab, var(--raised), var(--ew-text) 12%);
+}
+
+#hero {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100svh;
+}
+#stage {
+  position: relative;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  z-index: -1;
+}
+[data-mode="flying"] .scene {
+  z-index: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+  padding: var(--inset) var(--edge) 0;
+  z-index: 1;
+}
+.wordmark {
+  display: block;
+  height: 44px;
+}
+header nav {
+  display: flex;
+  gap: clamp(16px, 2.2vw, 36px);
+  margin-left: auto;
+}
+header nav a {
+  padding-block: 10px;
+  text-decoration: none;
+}
+#pitch {
+  position: relative;
+  width: fit-content;
+  max-width: min(37vw, 640px);
+  margin-top: clamp(28px, 9vh, 110px);
+  padding: 0 0 24px var(--edge);
+  transition: opacity 0.4s;
+}
+#pitch h1 {
+  font-size: clamp(38px, 4.3vw, 76px);
+}
+#pitch p {
+  max-width: 40ch;
+  margin-block: 1.3em 1.6em;
+}
+[data-mode="flying"] #pitch {
+  pointer-events: none;
+}
+
+/* The replay buffer. */
+#replay {
+  padding: 14px var(--edge) 22px;
+}
+#track {
+  position: relative;
+  height: clamp(56px, 9vh, 84px);
+  border-radius: 8px;
+  background: var(--raised);
+}
+#strip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#keep,
+#playhead {
+  display: none;
+}
+[data-mode="clip"] {
+  #track {
+    cursor: pointer;
+    touch-action: none;
+  }
+  #keep {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    border-block: 3px solid var(--alloy);
+    /* Dim what the trim cuts away. */
+    box-shadow: 0 0 0 100vmax
+      color-mix(in srgb, var(--ew-surface) 72%, transparent);
+    clip-path: inset(0 -100vmax);
+  }
+  #track {
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  #playhead {
+    display: block;
+    position: absolute;
+    inset-block: 3px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--ew-text);
+    pointer-events: none;
+  }
+}
+[data-edge] {
+  position: absolute;
+  inset-block: -3px;
+  width: 16px;
+  background: linear-gradient(var(--on-accent) 0 0) center / 2px 22px no-repeat
+    var(--alloy);
+  cursor: ew-resize;
+}
+/* A wider target than the visible handle. */
+[data-edge]::after {
+  content: "";
+  position: absolute;
+  inset: 0 -14px;
+}
+[data-edge="start"] {
+  left: 0;
+  border-radius: 8px 0 0 8px;
+}
+[data-edge="end"] {
+  right: 0;
+  border-radius: 0 8px 8px 0;
+}
+[data-edge]:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--on-accent);
+}
+#controls {
+  display: flex;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 14px;
+}
+#say {
+  flex: 1;
+  color: var(--muted);
+}
+html:not([data-js]) :is(#replay, #copy) {
+  display: none;
+}
+
+/* The rest of the page. */
+main {
+  display: grid;
+  gap: clamp(96px, 16vh, 190px);
+  padding: clamp(80px, 13vh, 150px) var(--edge);
+}
+main h2 {
+  font-size: clamp(30px, 3.3vw, 56px);
+}
+#library > p {
+  max-width: 56ch;
+  margin-top: 1.1em;
+}
+figure {
+  margin: clamp(32px, 5vh, 56px) 0 0;
+}
+figure img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  border: 1px solid color-mix(in srgb, var(--ew-text) 16%, transparent);
+  border-radius: 12px;
+}
+[data-ew-theme="day"] .for-night,
+html:not([data-ew-theme="day"]) .for-day {
+  display: none;
+}
+#facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 40px var(--edge);
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 5vh, 52px) var(--edge);
+  margin: 0;
+}
+dt {
+  font-size: 1.16em;
+  font-weight: 680;
+}
+dd {
+  margin: 0.35em 0 0;
+  max-width: 44ch;
+}
+#run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 40px var(--edge);
+  align-items: start;
+}
+#run p {
+  margin-top: 1.1em;
+  max-width: 44ch;
+}
+.aside {
+  color: var(--muted);
+}
+#recipes {
+  border-radius: 12px;
+  background: var(--raised);
+}
+[role="tablist"] {
+  display: flex;
+  gap: 24px;
+  padding: 8px 24px 0;
+}
+[role="tab"] {
+  color: var(--muted);
+  box-shadow: inset 0 -2px transparent;
+}
+[role="tab"][aria-selected="true"] {
+  color: var(--ew-text);
+  box-shadow: inset 0 -2px var(--alloy);
+}
+#copy {
+  margin-left: auto;
+}
+pre {
+  margin: 0;
+  padding: 22px 24px 28px;
+  overflow-x: auto;
+  font:
+    400 14px / 1.6 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+#record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 40px var(--edge);
+  align-items: center;
+}
+#record p {
+  max-width: 44ch;
+  margin-top: 1.1em;
+}
+#record figure {
+  margin: 0;
+}
+figcaption {
+  margin-top: 14px;
+  color: var(--muted);
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px clamp(20px, 3vw, 48px);
+  padding: 28px var(--edge) 40px;
+}
+footer a {
+  padding-block: 10px;
+  text-decoration: none;
+}
+.studio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: auto;
+  font:
+    400 1.15em "Elster Orbit",
+    sans-serif;
+}
+.studio img {
+  width: 40px;
+  height: auto;
+}
+[data-ew-theme="day"] .studio img {
+  content: url("@elster-works/brand/assets/magpie-on-light.svg?inline");
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #stage {
+    padding-bottom: max(235px, 29svh);
+  }
+  #pitch {
+    max-width: none;
+    padding-right: var(--edge);
+    margin-top: 28px;
+  }
+  #facts,
+  #run,
+  #record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .wordmark {
+    height: 36px;
+  }
+  header nav a:not(:last-child) {
+    display: none;
+  }
+  #pitch p {
+    margin-block: 1em 1.2em;
+  }
+  #controls {
+    flex-wrap: wrap;
+  }
+  #say {
+    order: -1;
+    flex-basis: 100%;
+    min-height: 3.1em;
+  }
+  #controls .button {
+    flex: 1;
+  }
+  dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #library img {
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: left top;
+  }
+  #recipes {
+    margin-inline: calc(var(--edge) * -1);
+    border-radius: 0;
+  }
+  pre {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-brand="alloy"] {
+    scroll-behavior: auto;
+  }
+}

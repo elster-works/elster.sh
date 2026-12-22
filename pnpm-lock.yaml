@@ -19,6 +19,9 @@ importers:
       '@elster-works/brand':
         specifier: https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d
         version: d0ed0c448499faa4afe51118a26469cf6d0d017d@https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d
+      '@fontsource-variable/mona-sans':
+        specifier: 5.3.0
+        version: 5.3.0
       astro:
         specifier: ^7.2.8
         version: 7.2.8(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@types/node@26.1.0)(yaml@2.9.1)
@@ -618,6 +621,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/mona-sans@5.3.0':
+    resolution: {integrity: sha512-PkxRB3KI4z9Gjpk7vVqgO3GMSyQuOIIj4TaRDbvbcDj8SzWwI38jvLTQxJM/cTRorhcT7h8qjcllR+qjRtM/Fg==}
 
   '@fontsource/cormorant-garamond@5.3.1':
     resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
@@ -2726,6 +2732,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource-variable/mona-sans@5.3.0': {}
 
   '@fontsource/cormorant-garamond@5.3.1': {}
 
