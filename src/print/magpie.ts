@@ -10,7 +10,7 @@ export const magpie = {
 }
 
 /** How the parts move from wings up to wings down in the print. The logo in the
- * header is too crisp for this and has its own beat in Magpie.astro. */
+ * header holds still. */
 export const beat = {
   wing: { hinge: [25, 24.5], stretch: -1.5, sweep: -14 },
   farWing: { hinge: [32, 25], stretch: -1.25, sweep: 4 },

@@ -43,7 +43,7 @@ The screenshots in `public/alloy` come from a real Alloy server filled with clip
 
 ## Brand assets
 
-The pinned `@elster-works/brand` dependency supplies Orbit, Mono, the magpie, favicon, Orbit license and [color tokens](https://github.com/elster-works/brand/tree/main/tokens). Astro embeds both web fonts and the light-background mark, then generates `/magpie.svg` and `/fonts/ElsterOrbit-OFL.txt`. `src/print/magpie.ts` holds the magpie taken apart, so its wings can beat in the header and in the last scene. If the brand artwork changes, change it there too. We keep a copy of the brand favicon in `public/favicon.svg` so T3 Code can find it before the site is built.
+The pinned `@elster-works/brand` dependency supplies Orbit, Mono, the magpie, favicon, Orbit license and [color tokens](https://github.com/elster-works/brand/tree/main/tokens). Astro embeds both web fonts and the light-background mark, then generates `/magpie.svg` and `/fonts/ElsterOrbit-OFL.txt`. `src/print/magpie.ts` holds the magpie taken apart, so its wings can beat in the last scene. The header draws the same parts and holds still. If the brand artwork changes, change it there too. We keep a copy of the brand favicon in `public/favicon.svg` so T3 Code can find it before the site is built.
 
 Edit shared artwork and font sources in [elster-works/brand](https://github.com/elster-works/brand). To pick up a new revision, replace `<commit>` below with its full commit SHA and commit the updated manifest, lockfile and any favicon changes together.
 
