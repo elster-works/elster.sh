@@ -1,0 +1,94 @@
+---
+import { magpie } from "../print/magpie"
+---
+<svg class="magpie" viewBox="0 0 56 48" width="56" height="48" aria-hidden="true">
+  <g class="bird">
+    <path class="far-wing" d={magpie.farWing} />
+    <path d={magpie.body} />
+    <path d={magpie.tail} />
+    <g class="wing">
+      <path d={magpie.wing} />
+      <path class="cut" d={magpie.cut} />
+    </g>
+    <circle cx="42" cy="18" r="1.5" />
+  </g>
+</svg>
+<style>
+  .magpie {
+    display: block;
+    overflow: visible;
+    fill: var(--ew-feather);
+  }
+  .cut {
+    fill: var(--ew-wing);
+  }
+  circle {
+    fill: var(--ew-eye);
+  }
+  :global([data-ew-theme="day"]) .magpie {
+    fill: var(--ew-text);
+  }
+  :global([data-ew-theme="day"]) .cut {
+    fill: var(--ew-surface);
+  }
+  /* The wings turn at the shoulder and stay above the tail, so it looks like
+     the logo in every frame. They push down fast and rise slowly. The far wing
+     moves less, so the two never touch. */
+  .wing {
+    transform-origin: 31px 24px;
+  }
+  .far-wing {
+    transform-origin: 31px 21px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-flying] .bird {
+      animation: bob 0.56s ease-in-out infinite;
+    }
+    [data-flying] .wing {
+      animation: wing 0.56s ease-in-out infinite;
+    }
+    [data-flying] .far-wing {
+      animation: far-wing 0.56s ease-in-out infinite;
+    }
+  }
+  @keyframes wing {
+    12% {
+      transform: rotate(7deg);
+    }
+    46% {
+      transform: rotate(-37deg);
+    }
+  }
+  @keyframes far-wing {
+    16% {
+      transform: rotate(5deg);
+    }
+    52% {
+      transform: rotate(-28deg);
+    }
+  }
+  @keyframes bob {
+    14% {
+      transform: translateY(1px);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+</style>
+<script>
+  // It flies while the pointer is on its link, then finishes the last beat.
+  const bird = document.querySelector<SVGElement>(".magpie")!
+  const link = bird.closest("a")!
+  let hovered = false
+  link.addEventListener("pointerenter", () => {
+    hovered = true
+    bird.dataset.flying = ""
+  })
+  link.addEventListener("pointerleave", () => {
+    hovered = false
+  })
+  bird.addEventListener("animationiteration", () => {
+    if (!hovered) delete bird.dataset.flying
+  })
+</script>

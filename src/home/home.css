@@ -1,0 +1,359 @@
+:root {
+  --accent: var(--ew-accent);
+  --dial: clamp(88px, 13vh, 116px);
+}
+/* Funkbild has red as its only accent. By day the darker red stays readable. */
+[data-station="funkbild"]:not([data-ew-theme="day"]) {
+  --accent: var(--ew-sun);
+}
+
+body {
+  min-height: 100svh;
+}
+.scene {
+  position: absolute;
+  inset: 0 0 var(--dial);
+  width: 100%;
+  height: calc(100svh - var(--dial));
+  z-index: -1;
+}
+
+header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 28px);
+  padding: var(--inset) var(--edge);
+  font: var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mark {
+  margin-right: auto;
+}
+.mark svg {
+  width: clamp(44px, 4vw, 64px);
+  height: auto;
+}
+#reading {
+  margin: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+#audio {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+#state {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: left;
+}
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+}
+.wave i {
+  background: currentColor;
+  width: 2px;
+  height: 5px;
+}
+.wave i:nth-child(even) {
+  height: 11px;
+  animation-delay: -0.6s;
+}
+.wave i:nth-child(3) {
+  height: 18px;
+  animation-delay: -0.3s;
+}
+.wave i:nth-child(5) {
+  height: 15px;
+  animation-delay: -0.9s;
+}
+[aria-pressed="true"] .wave i {
+  animation: pulse 1.1s infinite;
+}
+@keyframes pulse {
+  50% {
+    transform: scaleY(0.25);
+  }
+}
+
+/* Stations. Without scripting they stack and read as a plain page. */
+.station {
+  padding: 6vh var(--edge);
+  font:
+    400 clamp(17px, 1.45vw, 23px) / 1.45 "Elster Orbit",
+    sans-serif;
+}
+.station p {
+  margin: 0;
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+.station a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+h1,
+h2 {
+  margin: 0;
+  font-family: "Elster Orbit", sans-serif;
+  font-weight: 300;
+  line-height: 1;
+  text-transform: uppercase;
+}
+h1 {
+  --title-weight: 300;
+  --tracking: 0.58;
+  --title-width: 61.5vw;
+  /* Allow for 12 advances at weight 500 plus one tracking unit of padding. */
+  font-size: min(var(--title-width) / (7.4 + 13 * var(--tracking)), 13vh);
+  font-weight: var(--title-weight);
+  letter-spacing: calc(var(--tracking) * 1em);
+  padding-inline-start: calc(var(--tracking) * 1em);
+}
+h2 {
+  font-size: min(5.4vw, 11vh);
+  letter-spacing: 0.24em;
+  margin-bottom: 0.42em;
+}
+.actions {
+  display: flex;
+  gap: 2.4em;
+  margin-top: 1.5em;
+  font: var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.actions a {
+  padding-block: 14px;
+  text-underline-offset: 0.5em;
+}
+.actions a:first-child {
+  color: var(--accent);
+}
+/* The proportions of the Funkbild wordmark: the tip of the reflection hangs
+   below the baseline. */
+.logo {
+  height: 0.98em;
+  margin-right: 0.36em;
+  vertical-align: -0.16em;
+}
+.logo path + path {
+  fill: var(--ew-sun);
+}
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-js] {
+  body {
+    height: 100svh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  /* Above the body, which would otherwise take the pointer. */
+  .scene {
+    z-index: 0;
+  }
+  .scene,
+  #dial {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .scene:active,
+  #dial:active {
+    cursor: grabbing;
+  }
+  .station,
+  #empty {
+    position: absolute;
+    inset: 0 0 var(--dial);
+    overflow: clip;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .station a {
+    pointer-events: auto;
+  }
+  .station:not([data-on="true"]) {
+    visibility: hidden;
+  }
+  #elster,
+  #seven,
+  #empty {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    padding-block: calc((100svh - var(--dial)) * 0.455) 0;
+    text-align: center;
+  }
+  #elster p {
+    margin-top: 1.5em;
+    max-width: none;
+  }
+  #seven {
+    padding-top: calc((100svh - var(--dial)) * 0.6);
+  }
+  #empty {
+    margin: 0;
+    font:
+      400 clamp(17px, 1.45vw, 23px) / 1.45 "Elster Orbit",
+      sans-serif;
+  }
+  .project {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 0 calc((100svh - var(--dial)) * 0.2);
+  }
+  /* Each letter or word needs a slightly different signal to come through. */
+  .bit {
+    position: relative;
+    left: calc((1 - var(--signal)) * var(--slip) * 1.6em);
+    opacity: clamp(0, (var(--signal) - var(--t)) * 9, 1);
+  }
+  .logo,
+  .actions {
+    opacity: clamp(0, (var(--signal) - 0.7) * 5, 1);
+  }
+}
+
+/* The dial. The scale slides and the needle stays, under the sun. */
+#dial {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--dial);
+  overflow: hidden;
+  background: var(--ew-surface);
+  font: var(--mono);
+  letter-spacing: 0.06em;
+}
+#scale {
+  --pixels: 0.2px;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  will-change: transform;
+}
+.ticks {
+  position: absolute;
+  left: 0;
+  width: calc(5000 * var(--pixels) + 1px);
+  height: 22px;
+
+  background:
+    repeating-linear-gradient(
+        90deg,
+        currentColor 0 1px,
+        transparent 1px calc(500 * var(--pixels))
+      )
+      0 0 / 100% 22px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        currentColor 0 1px,
+        transparent 1px calc(100 * var(--pixels))
+      )
+      0 0 / 100% 10px no-repeat;
+}
+#scale a,
+.thousand {
+  position: absolute;
+  left: calc(var(--khz) * var(--pixels));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.thousand {
+  top: 27px;
+  opacity: 0.62;
+  font-size: 0.86em;
+}
+#scale a {
+  top: 44px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  padding-inline: 5px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+#scale a[aria-current] {
+  color: var(--accent);
+}
+#needle {
+  position: absolute;
+  left: calc(50% - 1px);
+  bottom: calc(var(--dial) - 30px);
+  width: 2px;
+  height: 58px;
+  background: var(--ew-sun);
+}
+html:not([data-js]) :is(#dial, #needle, #reading, .scene) {
+  display: none;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  h1 {
+    --title-width: min(89vw, 100vw - 2 * var(--edge));
+  }
+  h2 {
+    font-size: min(9.4vw, 9vh);
+  }
+  [data-js] {
+    #elster {
+      padding-top: calc((100svh - var(--dial)) * 0.42);
+    }
+    #elster p {
+      max-width: 27ch;
+      text-wrap: balance;
+    }
+    .project {
+      justify-content: flex-start;
+      padding-top: calc((100svh - var(--dial)) * 0.26);
+      padding-bottom: 0;
+    }
+  }
+}
+/* A phone on its side. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  [data-js] .project {
+    padding-left: calc(var(--edge) + 84px);
+  }
+  .station {
+    font-size: 15px;
+  }
+  h2 {
+    margin-bottom: 0.3em;
+  }
+  .actions {
+    margin-top: 0.6em;
+  }
+}
+@media (max-width: 480px) {
+  #audio .word {
+    display: none;
+  }
+  #audio {
+    justify-content: center;
+    width: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave i {
+    animation: none !important;
+  }
+}

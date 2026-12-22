@@ -1,0 +1,65 @@
+@import "@elster-works/brand/tokens/palette.css";
+
+/* Embed the two Latin faces so the first layout has the final glyphs. */
+@font-face {
+  font-family: "Elster Orbit";
+  font-weight: 200 500;
+  src: url("@elster-works/brand/fonts/web/ElsterOrbit.woff2?inline")
+    format("woff2");
+}
+@font-face {
+  font-family: "Elster Mono";
+  src: url("@elster-works/brand/fonts/web/ElsterMono-Regular.woff2?inline")
+    format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --edge: clamp(20px, 4.5vw, 88px);
+  --inset: clamp(16px, 3.4vh, 40px);
+  --mono: 400 clamp(13px, 1vw, 16px) "Elster Mono", monospace;
+  color: var(--ew-text);
+  background: var(--ew-surface);
+}
+[data-ew-theme="day"] {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+}
+canvas {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+:root:not([data-theme="system"]) .system,
+:root:not([data-theme="day"]) .sun,
+:root:not([data-theme="night"]) .moon {
+  display: none;
+}
+a,
+button {
+  color: inherit;
+  cursor: pointer;
+}
+button {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+}
+a:hover,
+button:hover {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+#theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}

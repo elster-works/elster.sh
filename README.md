@@ -1,6 +1,8 @@
 # elster.sh
 
-[Elster Works](https://elster.sh) is a static Astro site. The lake is drawn with Canvas and the optional soundtrack runs in Web Audio.
+[Elster Works](https://elster.sh) is a static Astro site with one page.
+
+The homepage is a shortwave receiver. Each project is a station, and turning the dial moves you along one long shore.
 
 ## Local development
 
@@ -17,9 +19,24 @@ GitHub Actions deploys pushes to `main` to [elster.sh](https://elster.sh). The b
 
 To check a change locally, run `pnpm typecheck`, `pnpm lint`, and `pnpm run build`.
 
+## How it fits together
+
+| Path                   | What it does                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `src/print`            | Prints a scene as halftone dots with WebGL2. A scene is a GLSL function that returns the dot size for each of four inks. |
+| `src/home/shore.ts`    | The shore. `uCam` runs from 0 at the lake to 2 at the last station.                                                      |
+| `src/home/receiver.ts` | Tuning by drag, wheel, keyboard and link.                                                                                |
+| `src/home/sound.ts`    | The optional soundtrack, one program per station.                                                                        |
+
+To add a station, add a `.station` section with `data-khz` to `src/pages/index.astro`, list it on the scale, draw it in `shore.ts` and give it a program in `sound.ts`. Stations must stay in order of frequency. A station that is missing from the scale still works, but nobody will know it is there.
+
+Funkbild's logo in `src/pages/index.astro` is a copy of `icons/mark.svg` in [alloy-brand](https://github.com/elster-works/alloy-brand), so change both together.
+
+Without JavaScript the stations stack into a plain page. Without WebGL2 the text and controls work on an empty background. With reduced motion the dial jumps and nothing moves by itself.
+
 ## Brand assets
 
-The pinned `@elster-works/brand` dependency supplies Orbit, Mono, the magpie, favicon, Orbit license and [color tokens](https://github.com/elster-works/brand/tree/main/tokens). Astro embeds both web fonts and the light-background mark, then generates `/magpie.svg` and `/fonts/ElsterOrbit-OFL.txt`. We keep a copy of the brand favicon in `public/favicon.svg` so T3 Code can find it before the site is built.
+The pinned `@elster-works/brand` dependency supplies Orbit, Mono, the magpie, favicon, Orbit license and [color tokens](https://github.com/elster-works/brand/tree/main/tokens). Astro embeds both web fonts, then generates `/magpie.svg` and `/fonts/ElsterOrbit-OFL.txt`. `src/print/magpie.ts` holds the magpie taken apart, so its wings can beat in the header and in the last scene. If the brand artwork changes, change it there too. We keep a copy of the brand favicon in `public/favicon.svg` so T3 Code can find it before the site is built.
 
 Edit shared artwork and font sources in [elster-works/brand](https://github.com/elster-works/brand). To pick up a new revision, replace `<commit>` below with its full commit SHA and commit the updated manifest, lockfile and any favicon changes together.
 
@@ -31,6 +48,6 @@ pnpm run build
 
 ## Typography
 
-The title uses Orbit Light (300) with 0.58em tracking. About uses Regular (400). During local development, visit `/?type=orbit` to adjust the title weight and spacing. Press H to hide or restore the controls. Changes are temporary. Set `--title-weight` and `--tracking` in `src/style.css` to change the defaults.
+The titles on the homepage use Orbit Light (300) and the text uses Regular (400). The first title has 0.58em tracking. During local development, visit `/?type=orbit` to adjust the title weight and spacing. Press H to hide or restore the controls. Changes are temporary. Set `--title-weight` and `--tracking` in `src/home/home.css` to change the defaults.
 
 The experimental faces in the comparison stay local to this project. To regenerate the preview serif, run `python3 scripts/fonts.py` with FontTools and Brotli installed.

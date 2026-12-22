@@ -1,112 +1,57 @@
 ---
-import "../style.css"
+import Page from "../layouts/Page.astro"
+import Magpie from "../layouts/Magpie.astro"
+import ThemeButton from "../layouts/ThemeButton.astro"
+import "../home/home.css"
+
+// The scale prints every listed station at its frequency.
+const listed = [
+  { id: "elster", name: "Elster Works", khz: 512 },
+  { id: "funkbild", name: "Funkbild", khz: 2552 },
+]
+const thousands = [1000, 2000, 3000, 4000, 5000]
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Elster Works</title>
-    <meta name="description" content="Software by Michael (Zekurio)." />
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
-    <script is:inline>
-      // Resolve the palette before the browser paints the page.
-      {
-        const root = document.documentElement
-        const light = matchMedia("(prefers-color-scheme: light)")
-        let mode = "system"
-        try {
-          const saved = localStorage.getItem("sky")
-          if (saved === "day" || saved === "night") mode = saved
-        } catch {
-          // Storage may be disabled.
-        }
-        function applyTheme() {
-          root.dataset.theme = mode
-          root.dataset.ewTheme = mode === "system" ? (light.matches ? "day" : "night") : mode
-        }
-        applyTheme()
-        light.addEventListener("change", applyTheme)
-        document.addEventListener("DOMContentLoaded", () => {
-          const theme = document.getElementById("theme")
-          const next = { system: "day", day: "night", night: "system" }
-          const names = { system: "System", day: "Light", night: "Dark" }
-          function updateLabel() {
-            theme.title = `Color theme: ${names[mode]}. Switch to ${names[next[mode]]}`
-            theme.setAttribute("aria-label", theme.title)
-          }
-          updateLabel()
-          theme.onclick = () => {
-            mode = next[mode]
-            applyTheme()
-            updateLabel()
-            try {
-              if (mode === "system") localStorage.removeItem("sky")
-              else localStorage.setItem("sky", mode)
-            } catch {
-              // Keep the selection for this page even without storage.
-            }
-          }
-        })
-      }
-    </script>
-  </head>
-  <body>
-    <canvas class="scene" aria-hidden="true"></canvas>
-    <header>
-      <img class="mark" src="/magpie.svg" alt="" width="56" height="48" />
-      <button id="theme" type="button" aria-label="Color theme">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <g class="system"><circle cx="12" cy="12" r="8.5" /><path fill="currentColor" d="M12 3.5a8.5 8.5 0 0 0 0 17Z" /></g>
-          <g class="sun"><circle cx="12" cy="12" r="4" /><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g>
-          <path class="moon" d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>
-        </svg>
-      </button>
-      <button id="about" aria-expanded="false" aria-controls="studio" disabled><span>About</span> <span class="plus" aria-hidden="true"></span></button>
-    </header>
-    <main>
+<Page title="Elster Works" description="Open-source software by Michael (Zekurio)." image="/og.png">
+  <canvas class="scene" aria-hidden="true"></canvas>
+  <header>
+    <a class="mark" href="#elster" aria-label="Elster Works"><Magpie /></a>
+    <p id="reading" aria-hidden="true"><span id="khz">512</span> kHz</p>
+    <button id="audio" type="button" disabled aria-pressed="false" aria-label="Sound">
+      <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="word">Sound <span id="state">off</span></span>
+    </button>
+    <ThemeButton />
+  </header>
+  <main>
+    <section class="station" id="elster" data-khz="512" data-name="Elster Works">
       <h1 id="title">Elster Works</h1>
-      <p id="studio" hidden>
-        I am <a href="https://zekurio.me">Michael</a>. This will be home to my bigger open-source projects.
-      </p>
-    </main>
-    <footer>
-      <a href="https://zekurio.me">zekurio.me
-        <svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"/></svg>
-      </a>
-      <button id="audio" disabled aria-pressed="false" aria-label="Ambient sound">
-        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        Sound <span id="state">off</span>
-      </button>
-    </footer>
-    <script>
-      import { toggleSound } from "../sound"
-      import "../landscape"
-      const about = document.querySelector<HTMLButtonElement>("#about")!
-      const studio = document.querySelector<HTMLElement>("#studio")!
-      const title = document.querySelector<HTMLElement>("#title")!
-      about.disabled = false
-      function showAbout(open: boolean) {
-        about.setAttribute("aria-expanded", String(open))
-        about.querySelector("span")!.textContent = open ? "Close" : "About"
-        title.hidden = open
-        studio.hidden = !open
-      }
-      about.onclick = () => showAbout(Boolean(studio.hidden))
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !studio.hidden) {
-          showAbout(false)
-          about.focus()
-        }
-      })
-      const audio = document.querySelector<HTMLButtonElement>("#audio")!
-      audio.disabled = !window.AudioContext
-      audio.onclick = async () => {
-        const playing = await toggleSound()
-        audio.setAttribute("aria-pressed", String(playing))
-        document.querySelector("#state")!.textContent = playing ? "on" : "off"
-      }
-    </script>
-    {import.meta.env.DEV && <script is:inline type="module" src="/src/type-preview.ts"></script>}
-  </body>
-</html>
+      <p id="studio">Open-source software by <a href="https://zekurio.me">Michael</a>. The code is on <a href="https://github.com/elster-works">GitHub</a>.</p>
+    </section>
+    <section class="station project" id="funkbild" data-khz="2552" data-name="Funkbild">
+      <!-- The logo is icons/mark.svg from elster-works/alloy-brand. -->
+      <h2><svg class="logo" viewBox="2 8 60 51" aria-hidden="true"><path fill="currentColor" d="M2 25H62L42 33H35L49 38 29 44 41 48 16 59 26 49 12 44 31 38Z" /><path d="M20 20a12 12 0 0 1 24 0Z" /></svg>Funkbild</h2>
+      <p>A home for your game clips and screenshots, on a server you run. Upload, trim and share them without Medal.tv.</p>
+      <div class="actions">
+        <a href="https://github.com/elster-works/alloy#server">Install Funkbild</a>
+        <a href="https://github.com/elster-works/alloy" target="_blank">Source</a>
+      </div>
+    </section>
+    <section class="station" id="seven" data-khz="4625" data-name="Unlisted station">
+      <p>Seven for a secret, never to be told.</p>
+    </section>
+    <p id="empty" hidden>Only static here. Keep turning.</p>
+    <p id="status" role="status"></p>
+  </main>
+  <nav id="dial" aria-label="Stations">
+    <div id="scale">
+      <div class="ticks" aria-hidden="true"></div>
+      {thousands.map((khz) => <span class="thousand" style={`--khz:${khz}`} aria-hidden="true">{khz}</span>)}
+      {listed.map(({ id, name, khz }) => <a href={`#${id}`} style={`--khz:${khz}`}>{name}</a>)}
+    </div>
+  </nav>
+  <div id="needle" role="slider" tabindex="0" aria-label="Tuning" aria-valuemin="300" aria-valuemax="5000" aria-valuenow="512" aria-valuetext="512 kilohertz, Elster Works"></div>
+  <script>
+    import "../home/receiver"
+  </script>
+  {import.meta.env.DEV && <script is:inline type="module" src="/src/type-preview.ts"></script>}
+</Page>

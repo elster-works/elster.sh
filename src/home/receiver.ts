@@ -1,0 +1,410 @@
+import { createPrint, readColor, type Color } from "../print/print"
+import { shore } from "./shore"
+import { toggleSound, tuneSound } from "./sound"
+
+interface Station {
+  section: HTMLElement
+  link: HTMLAnchorElement | null
+  khz: number
+  name: string
+  /** Stations the dial does not print. */
+  listed: boolean
+}
+
+const LOWEST = 300
+const HIGHEST = 5000
+/** The dial pulls into a station from this far away, in kHz. */
+const CAPTURE = 230
+
+const root = document.documentElement
+const dial = document.querySelector<HTMLElement>("#dial")!
+const needle = document.querySelector<HTMLElement>("#needle")!
+const scale = document.querySelector<HTMLElement>("#scale")!
+const readout = document.querySelector<HTMLElement>("#khz")!
+const status = document.querySelector<HTMLElement>("#status")!
+const empty = document.querySelector<HTMLElement>("#empty")!
+const canvas = document.querySelector<HTMLCanvasElement>(".scene")!
+const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+
+const stations = [...document.querySelectorAll<HTMLElement>(".station")].map(
+  (section): Station => {
+    const link = document.querySelector<HTMLAnchorElement>(
+      `#scale a[href="#${section.id}"]`,
+    )
+    return {
+      section,
+      link,
+      khz: Number(section.dataset.khz),
+      name: section.dataset.name!,
+      listed: Boolean(link),
+    }
+  },
+)
+const listed = stations.filter((station) => station.listed)
+
+// Letters of a title and words of a paragraph drop out one by one.
+for (const { section } of stations) {
+  for (const title of section.querySelectorAll("h1, h2")) {
+    title.setAttribute("aria-label", title.textContent.trim())
+    split(title, "")
+  }
+  for (const text of section.querySelectorAll("p")) split(text, " ")
+}
+
+function split(parent: Element, separator: string) {
+  const walker = document.createTreeWalker(parent, NodeFilter.SHOW_TEXT)
+  const nodes: Text[] = []
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text)
+  for (const node of nodes) {
+    const parts = node.data.trim().split(separator)
+    const lead = /^\s/.test(node.data) ? " " : ""
+    const trail = /\s$/.test(node.data) ? " " : ""
+    const bits = parts.flatMap((part, index) => {
+      if (!part.trim()) return [part]
+      const bit = document.createElement("span")
+      bit.className = "bit"
+      bit.textContent = part
+      bit.style.setProperty("--t", (0.3 + Math.random() * 0.55).toFixed(2))
+      bit.style.setProperty("--slip", (Math.random() * 2 - 1).toFixed(2))
+      if (!separator) bit.ariaHidden = "true"
+      return index && separator ? [separator, bit] : [bit]
+    })
+    node.replaceWith(lead, ...bits, trail)
+  }
+}
+
+let khz = stationAt(location.hash)?.khz ?? stations[0].khz
+let target: number | undefined
+let speed = 0
+let held = false
+let pixels = 0.2
+let current: Station | undefined
+
+function stationAt(hash: string) {
+  return stations.find((station) => `#${station.section.id}` === hash)
+}
+
+function nearest(to = khz) {
+  let best = stations[0]
+  for (const station of stations)
+    if (Math.abs(station.khz - to) < Math.abs(best.khz - to)) best = station
+  return best
+}
+
+// Glide along the shore between stations and slow down in front of each one.
+function camera() {
+  if (khz <= stations[0].khz) return (khz - stations[0].khz) / 900
+  for (let i = 1; i < stations.length; i++) {
+    const from = stations[i - 1].khz
+    const to = stations[i].khz
+    if (khz <= to) {
+      const t = (khz - from) / (to - from)
+      return i - 1 + t * t * (3 - 2 * t)
+    }
+  }
+  return stations.length - 1 + (khz - stations.at(-1)!.khz) / 900
+}
+
+function signalOf(station: Station) {
+  const away = Math.abs(khz - station.khz)
+  const t = Math.min(1, Math.max(0, (away - 12) / 250))
+  return 1 - t * t * (3 - 2 * t)
+}
+
+let paper: Color
+let water: Color
+let feather: Color
+let sun: Color
+function readPalette() {
+  paper = readColor("--ew-surface")
+  water = readColor("--ew-water")
+  feather = readColor("--ew-text")
+  sun = readColor("--ew-sun")
+}
+readPalette()
+
+const print = createPrint(canvas, shore, () => {
+  dirty = true
+})
+let dirty = true
+let elapsed = 40
+let frame = 0
+
+function render() {
+  dirty = false
+  const cam = camera()
+  const lock = signalOf(nearest())
+  const { width = 0, height = 0 } = print ?? {}
+  print?.draw(
+    {
+      paper,
+      inks: [water, sun, feather, sun],
+      // Static breaks the sun up, so only a clear signal gets the clean edge.
+      disc:
+        lock === 1 && cam < 0.5
+          ? [
+              width * (0.5 - cam * 1.1),
+              height * 0.26,
+              Math.min(height * 0.091, width * 0.144),
+            ]
+          : undefined,
+    },
+    {
+      uCam: cam,
+      uTime: elapsed,
+      uFrame: frame % 4096,
+      uLock: lock,
+      uFlight: reduced.matches ? 0 : 1,
+    },
+  )
+}
+
+function layout() {
+  const span = listed.at(-1)!.khz - listed[0].khz
+  pixels = (Math.min(innerWidth / 2, 720) * 0.88) / span
+  scale.style.setProperty("--pixels", `${pixels}px`)
+  show()
+}
+
+function show() {
+  // Hold a name at the edge of the screen for a moment instead of cutting it.
+  for (const { link, khz: at } of listed) {
+    const x = (at - khz) * pixels
+    const limit = innerWidth / 2 - link!.offsetWidth / 2 - 6
+    const pinned = Math.min(limit, Math.max(-limit, x)) - x
+    link!.style.marginLeft = `${Math.min(56, Math.max(-56, pinned))}px`
+  }
+  const near = nearest()
+  const signal = signalOf(near)
+  scale.style.transform = `translateX(${(-khz * pixels).toFixed(2)}px)`
+  readout.textContent = String(Math.round(khz))
+  for (const { section } of stations) {
+    const on = section === near.section ? signal : 0
+    section.style.setProperty("--signal", on.toFixed(3))
+    section.inert = on < 0.9
+    section.dataset.on = String(on > 0.25)
+  }
+  needle.ariaValueNow = String(Math.round(khz))
+  needle.ariaValueText = `${Math.round(khz)} kilohertz, ${
+    signal > 0.9 ? near.name : "static"
+  }`
+  empty.hidden = signal > 0 || held || target !== undefined
+  tuneSound({
+    station: stations.indexOf(near),
+    signal,
+    offset: khz - near.khz,
+  })
+  const locked = signal > 0.98 ? near : undefined
+  if (locked !== current) {
+    current = locked
+    for (const { link } of listed) {
+      if (link === locked?.link) link?.setAttribute("aria-current", "true")
+      else link?.removeAttribute("aria-current")
+    }
+    if (locked) {
+      root.dataset.station = locked.section.id
+      status.textContent = `${locked.name}, ${locked.khz} kilohertz`
+      const hash = locked === stations[0] ? "" : `#${locked.section.id}`
+      if (location.hash !== hash)
+        history.replaceState(null, "", hash || location.pathname)
+    }
+  }
+  dirty = true
+}
+
+function tune(to: number) {
+  root.dataset.tuned = "true"
+  if (reduced.matches) {
+    khz = to
+    target = undefined
+    show()
+    return
+  }
+  target = to
+}
+
+function step(direction: number) {
+  const base = target ?? khz
+  const next =
+    direction > 0
+      ? listed.find((station) => station.khz > base + 12)
+      : listed.findLast((station) => station.khz < base - 12)
+  if (next) tune(next.khz)
+}
+
+function settle() {
+  const near = nearest()
+  if (Math.abs(khz - near.khz) < CAPTURE) tune(near.khz)
+  show()
+}
+
+// The dial can rest between stations after a slow turn. A flick, a drag along
+// the shore and the wheel all carry on to the next one.
+function release(direction: number) {
+  const ahead = listed.some((station) =>
+    direction > 0 ? station.khz > khz : station.khz < khz,
+  )
+  if (direction && ahead && Math.abs(khz - nearest().khz) > 40) step(direction)
+  else settle()
+}
+
+function move(delta: number) {
+  target = undefined
+  speed = 0
+  khz = Math.min(HIGHEST, Math.max(LOWEST, khz + delta))
+  root.dataset.tuned = "true"
+  show()
+}
+
+// Drag the shore or the dial. Both follow the pointer.
+for (const surface of [dial, canvas]) {
+  let last = 0
+  let when = 0
+  let velocity = 0
+  let travelled = 0
+  surface.addEventListener("pointerdown", (event) => {
+    if (event.button) return
+    last = event.clientX
+    when = event.timeStamp
+    velocity = travelled = 0
+    held = true
+  })
+  surface.addEventListener("pointermove", (event) => {
+    if (!held || !(event.buttons & 1)) return
+    // The shore is much longer than the scale, so it takes a longer drag.
+    const grip = surface === canvas ? innerWidth / 2500 : pixels
+    const delta = -(event.clientX - last) / grip
+    travelled += Math.abs(event.clientX - last)
+    if (travelled < 5) return
+    if (!surface.hasPointerCapture(event.pointerId))
+      surface.setPointerCapture(event.pointerId)
+    const seconds = Math.max(1, event.timeStamp - when) / 1000
+    velocity += (delta / seconds - velocity) * 0.35
+    last = event.clientX
+    when = event.timeStamp
+    move(delta)
+  })
+  for (const type of ["pointerup", "pointercancel"] as const)
+    surface.addEventListener(type, (event) => {
+      if (!held) return
+      held = false
+      if (travelled < 5) return
+      const flick = event.timeStamp - when < 90 && Math.abs(velocity) > 500
+      release(surface === canvas || flick ? Math.sign(velocity) : 0)
+    })
+  // A drag that starts on a station name must not follow its link.
+  surface.addEventListener(
+    "click",
+    (event) => {
+      if (travelled < 5) return
+      event.preventDefault()
+      event.stopPropagation()
+    },
+    true,
+  )
+  surface.addEventListener("dragstart", (event) => event.preventDefault())
+}
+
+let wheel = 0
+let turned = 0
+addEventListener(
+  "wheel",
+  (event) => {
+    if (event.ctrlKey) return
+    const delta =
+      Math.abs(event.deltaX) > Math.abs(event.deltaY)
+        ? event.deltaX
+        : event.deltaY
+    turned += delta
+    held = true
+    move(Math.max(-160, Math.min(160, delta * 1.4)))
+    window.clearTimeout(wheel)
+    wheel = window.setTimeout(() => {
+      held = false
+      release(Math.sign(turned))
+      turned = 0
+    }, 140)
+  },
+  { passive: true },
+)
+
+document.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const arrows: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 }
+  const direction = arrows[event.key]
+  if (direction && event.shiftKey) {
+    move(direction * 10)
+    empty.hidden = signalOf(nearest()) > 0
+  } else if (direction) step(direction)
+  else if (event.key === "Home") tune(listed[0].khz)
+  else if (event.key === "End") tune(listed.at(-1)!.khz)
+  else return
+  event.preventDefault()
+})
+
+for (const { link, khz } of listed) {
+  link!.addEventListener("click", (event) => {
+    event.preventDefault()
+    tune(khz)
+  })
+}
+addEventListener("hashchange", () => {
+  const station = stationAt(location.hash)
+  if (station) tune(station.khz)
+})
+
+const audio = document.querySelector<HTMLButtonElement>("#audio")!
+audio.disabled = !window.AudioContext
+audio.onclick = async () => {
+  const playing = await toggleSound()
+  audio.setAttribute("aria-pressed", String(playing))
+  document.querySelector("#state")!.textContent = playing ? "on" : "off"
+}
+
+// The water runs at 24 frames a second. Tuning runs as fast as the display.
+let last = 0
+let printed = 0
+function animate(now: number) {
+  requestAnimationFrame(animate)
+  const seconds = Math.min(0.25, (now - last) / 1000)
+  last = now
+  if (target !== undefined && !held) {
+    // Short steps keep the glide the same length on a slow display.
+    const pull = 7.5
+    const steps = Math.ceil(seconds / 0.008)
+    const step = seconds / steps
+    for (let i = 0; i < steps; i++) {
+      speed += ((target - khz) * pull * pull - 2 * pull * speed) * step
+      khz += speed * step
+    }
+    if (Math.abs(target - khz) < 2 && Math.abs(speed) < 30) {
+      khz = target
+      target = undefined
+      speed = 0
+    }
+    show()
+  }
+  if (now - printed >= 1000 / 24 - 2) {
+    if (!reduced.matches) {
+      elapsed += Math.min(0.1, (now - printed) / 1000)
+      frame++
+      dirty = true
+    }
+    printed = now
+  }
+  if (dirty) render()
+}
+
+new MutationObserver(() => {
+  readPalette()
+  dirty = true
+}).observe(root, { attributeFilter: ["data-ew-theme"] })
+addEventListener("resize", layout)
+
+// The page comes on slightly off its station and finds it.
+if (!reduced.matches && signalOf(nearest()) === 1) {
+  target = khz
+  khz += khz === stations[0].khz ? 210 : -210
+}
+layout()
+requestAnimationFrame(animate)
