@@ -1,6 +1,6 @@
 # elster.sh
 
-[Elster Works](https://elster.sh) is a static Astro site with one page.
+[Elster Works](https://elster.sh) is a static Astro site with a path for each station.
 
 The homepage is a shortwave receiver. Each project is a station, and turning the dial moves you along one long shore.
 
@@ -28,7 +28,7 @@ To check a change locally, run `pnpm typecheck`, `pnpm lint`, and `pnpm run buil
 | `src/home/receiver.ts` | Tuning by drag, wheel, keyboard and link.                                                                                |
 | `src/home/sound.ts`    | The optional soundtrack, one program per station.                                                                        |
 
-To add a station, add a `.station` section with `data-khz` to `src/pages/index.astro`, list it on the scale, draw it in `shore.ts` and give it a program in `sound.ts`. Stations must stay in order of frequency. A station that is missing from the scale still works, but nobody will know it is there.
+To add a station, add an entry in `getStaticPaths` and a matching `.station` section in `src/pages/[...station].astro`, draw it in `shore.ts` and give it a program in `sound.ts`. Stations must stay in order of frequency. A station that is missing from the scale still works, but nobody will know it is there.
 
 Funkbild's logo in `src/pages/index.astro` is a copy of `icons/mark.svg` in [alloy-brand](https://github.com/elster-works/alloy-brand), so change both together.
 

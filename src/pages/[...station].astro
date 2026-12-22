@@ -4,17 +4,29 @@ import Magpie from "../layouts/Magpie.astro"
 import ThemeButton from "../layouts/ThemeButton.astro"
 import "../home/home.css"
 
-// The scale prints every listed station at its frequency.
-const listed = [
-  { id: "elster", name: "Elster Works", khz: 512 },
-  { id: "funkbild", name: "Funkbild", khz: 2552 },
-]
+export function getStaticPaths() {
+  const elster = { id: "elster", name: "Elster Works", khz: 512, path: "/" }
+  const funkbild = { id: "funkbild", name: "Funkbild", khz: 2552, path: "/funkbild" }
+  const seven = { id: "seven", name: "Unlisted station", khz: 4625, path: "/seven" }
+  const stations = { elster, funkbild, seven }
+  return Object.values(stations).map(({ path }) => ({
+    params: { station: path.slice(1) || undefined },
+    props: { stations, path },
+  }))
+}
+
+const { stations, path } = Astro.props
+const { elster, funkbild, seven } = stations
+const listed = [elster, funkbild]
+function attributes({ id, path, khz, name }: typeof elster) {
+  return { id, "data-path": path, "data-khz": khz, "data-name": name }
+}
 const thousands = [1000, 2000, 3000, 4000, 5000]
 ---
-<Page title="Elster Works" description="Open-source software by Michael (Zekurio)." image="/og.png">
+<Page path={path} title="Elster Works" description="Open-source software by Michael (Zekurio)." image="/og.png">
   <canvas class="scene" aria-hidden="true"></canvas>
   <header>
-    <a class="mark" href="#elster" aria-label="Elster Works"><Magpie /></a>
+    <a class="mark" href={elster.path} aria-label="Elster Works"><Magpie /></a>
     <p id="reading" aria-hidden="true"><span id="khz">512</span> kHz</p>
     <button id="audio" type="button" disabled aria-pressed="false" aria-label="Sound">
       <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -23,11 +35,11 @@ const thousands = [1000, 2000, 3000, 4000, 5000]
     <ThemeButton />
   </header>
   <main>
-    <section class="station" id="elster" data-khz="512" data-name="Elster Works">
+    <section class="station" {...attributes(elster)}>
       <h1 id="title">Elster Works</h1>
       <p id="studio">Open-source software by <a href="https://zekurio.me">Michael</a>. The code is on <a href="https://github.com/elster-works">GitHub</a>.</p>
     </section>
-    <section class="station project" id="funkbild" data-khz="2552" data-name="Funkbild">
+    <section class="station project" {...attributes(funkbild)}>
       <!-- The logo is icons/mark.svg from elster-works/alloy-brand. -->
       <h2><svg class="logo" viewBox="2 8 60 51" aria-hidden="true"><path fill="currentColor" d="M2 25H62L42 33H35L49 38 29 44 41 48 16 59 26 49 12 44 31 38Z" /><path d="M20 20a12 12 0 0 1 24 0Z" /></svg>Funkbild</h2>
       <p>A home for your game clips and screenshots, on a server you run. Upload, trim and share them without Medal.tv.</p>
@@ -36,7 +48,7 @@ const thousands = [1000, 2000, 3000, 4000, 5000]
         <a href="https://github.com/elster-works/funkbild" target="_blank">Source</a>
       </div>
     </section>
-    <section class="station" id="seven" data-khz="4625" data-name="Unlisted station">
+    <section class="station" {...attributes(seven)}>
       <p>Seven for a secret, never to be told.</p>
     </section>
     <p id="empty" hidden>Only static here. Keep turning.</p>
@@ -46,7 +58,7 @@ const thousands = [1000, 2000, 3000, 4000, 5000]
     <div id="scale">
       <div class="ticks" aria-hidden="true"></div>
       {thousands.map((khz) => <span class="thousand" style={`--khz:${khz}`} aria-hidden="true">{khz}</span>)}
-      {listed.map(({ id, name, khz }) => <a href={`#${id}`} style={`--khz:${khz}`}>{name}</a>)}
+      {listed.map(({ path, name, khz }) => <a href={path} style={`--khz:${khz}`}>{name}</a>)}
     </div>
   </nav>
   <div id="needle" role="slider" tabindex="0" aria-label="Tuning" aria-valuemin="300" aria-valuemax="5000" aria-valuenow="512" aria-valuetext="512 kilohertz, Elster Works"></div>

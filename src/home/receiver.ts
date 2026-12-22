@@ -3,6 +3,7 @@ import { shore } from "./shore"
 import { toggleSound, tuneSound } from "./sound"
 
 interface Station {
+  path: string
   section: HTMLElement
   link: HTMLAnchorElement | null
   khz: number
@@ -28,10 +29,12 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)")
 
 const stations = [...document.querySelectorAll<HTMLElement>(".station")].map(
   (section): Station => {
+    const path = section.dataset.path!
     const link = document.querySelector<HTMLAnchorElement>(
-      `#scale a[href="#${section.id}"]`,
+      `#scale a[href="${path}"]`,
     )
     return {
+      path,
       section,
       link,
       khz: Number(section.dataset.khz),
@@ -73,15 +76,23 @@ function split(parent: Element, separator: string) {
   }
 }
 
-let khz = stationAt(location.hash)?.khz ?? stations[0].khz
+let khz = stationAtLocation().khz
 let target: number | undefined
 let speed = 0
 let held = false
 let pixels = 0.2
 let current: Station | undefined
 
-function stationAt(hash: string) {
-  return stations.find((station) => `#${station.section.id}` === hash)
+function stationAtLocation() {
+  // Keep old bookmarks working and replace their fragments with station paths.
+  const legacy = stations.find(
+    ({ section }) => location.hash === `#${section.id}`,
+  )
+  if (legacy) {
+    history.replaceState(null, "", legacy.path + location.search)
+    return legacy
+  }
+  return stations.find(({ path }) => path === location.pathname) ?? stations[0]
 }
 
 function nearest(to = khz) {
@@ -204,9 +215,11 @@ function show() {
     if (locked) {
       root.dataset.station = locked.section.id
       status.textContent = `${locked.name}, ${locked.khz} kilohertz`
-      const hash = locked === stations[0] ? "" : `#${locked.section.id}`
-      if (location.hash !== hash)
-        history.replaceState(null, "", hash || location.pathname)
+      if (
+        location.pathname !== locked.path &&
+        (target === undefined || target === locked.khz)
+      )
+        history.replaceState(null, "", locked.path + location.search)
     }
   }
   dirty = true
@@ -342,16 +355,18 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault()
 })
 
-for (const { link, khz } of listed) {
-  link!.addEventListener("click", (event) => {
+for (const link of document.querySelectorAll<HTMLAnchorElement>(
+  ".mark, #scale a",
+)) {
+  link.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const station = listed.find(({ path }) => path === link.pathname)
+    if (!station) return
     event.preventDefault()
-    tune(khz)
+    tune(station.khz)
   })
 }
-addEventListener("hashchange", () => {
-  const station = stationAt(location.hash)
-  if (station) tune(station.khz)
-})
+addEventListener("popstate", () => tune(stationAtLocation().khz))
 
 const audio = document.querySelector<HTMLButtonElement>("#audio")!
 audio.disabled = !window.AudioContext
