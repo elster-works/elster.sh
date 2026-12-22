@@ -5,17 +5,12 @@ interface Props {
   title: string
   description: string
   image: string
-  icon?: string
-  brand?: "alloy"
 }
-const { title, description, image, icon = "/favicon.svg", brand } = Astro.props
-const url = new URL(
-  Astro.url.pathname.replace(/(index)?(\.html)?$/, ""),
-  Astro.site,
-)
+const { title, description, image } = Astro.props
+const url = new URL(Astro.url.pathname, Astro.site)
 ---
 <!doctype html>
-<html lang="en" data-brand={brand}>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,7 +22,7 @@ const url = new URL(
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={url} />
-    <link rel="icon" type="image/svg+xml" sizes="any" href={icon} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <script is:inline>
       // Resolve the palette before the browser paints the page.
       {
