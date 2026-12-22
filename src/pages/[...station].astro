@@ -7,7 +7,7 @@ import "../home/home.css"
 export function getStaticPaths() {
   const elster = { id: "elster", name: "Elster Works", khz: 512, path: "/" }
   const funkbild = { id: "funkbild", name: "Funkbild", khz: 2552, path: "/funkbild" }
-  const seven = { id: "seven", name: "Unlisted station", khz: 4625, path: "/seven" }
+  const seven = { id: "seven", name: "Seven", khz: 4625, path: "/seven" }
   const stations = { elster, funkbild, seven }
   return Object.values(stations).map(({ path }) => ({
     params: { station: path.slice(1) || undefined },
@@ -58,6 +58,9 @@ const thousands = [1000, 2000, 3000, 4000, 5000]
     <div id="scale">
       <div class="ticks" aria-hidden="true"></div>
       {thousands.map((khz) => <span class="thousand" style={`--khz:${khz}`} aria-hidden="true">{khz}</span>)}
+      <span id="secret" style={`--khz:${seven.khz}`} hidden aria-hidden="true">
+        <span data-name={seven.name}>{seven.name}</span>
+      </span>
       {listed.map(({ path, name, khz }) => <a href={path} style={`--khz:${khz}`}>{name}</a>)}
     </div>
   </nav>

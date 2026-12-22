@@ -22,6 +22,7 @@ const root = document.documentElement
 const dial = document.querySelector<HTMLElement>("#dial")!
 const needle = document.querySelector<HTMLElement>("#needle")!
 const scale = document.querySelector<HTMLElement>("#scale")!
+const secret = document.querySelector<HTMLElement>("#secret")!
 const readout = document.querySelector<HTMLElement>("#khz")!
 const status = document.querySelector<HTMLElement>("#status")!
 const empty = document.querySelector<HTMLElement>("#empty")!
@@ -215,6 +216,7 @@ function show() {
   const locked = signal > 0.98 ? near : undefined
   if (locked !== current) {
     current = locked
+    secret.hidden = locked?.section.id !== "seven"
     for (const { link } of listed) {
       if (link === locked?.link) link?.setAttribute("aria-current", "true")
       else link?.removeAttribute("aria-current")

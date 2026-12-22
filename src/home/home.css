@@ -279,6 +279,7 @@ h2 {
       0 0 / 100% 10px no-repeat;
 }
 #scale a,
+#secret,
 .thousand {
   position: absolute;
   left: calc(var(--khz) * var(--pixels));
@@ -290,7 +291,8 @@ h2 {
   opacity: 0.62;
   font-size: 0.86em;
 }
-#scale a {
+#scale a,
+#secret {
   top: 44px;
   display: grid;
   place-items: center;
@@ -302,6 +304,56 @@ h2 {
 }
 #scale a[aria-current] {
   color: var(--accent);
+}
+/* Two scan lines slip out of register when the hidden station comes in. */
+#secret {
+  color: var(--ew-text);
+  pointer-events: none;
+}
+#secret span {
+  position: relative;
+  line-height: 1;
+}
+#secret span::before,
+#secret span::after {
+  content: attr(data-name);
+  position: absolute;
+  inset: 0;
+  background: var(--ew-surface);
+  color: var(--ew-sun);
+  clip-path: inset(29% 0 59%);
+  transform: translateX(0.12em);
+}
+#secret span::after {
+  color: var(--accent);
+  clip-path: inset(63% 0 26%);
+  transform: translateX(-0.08em);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #secret span::before,
+  #secret span::after {
+    animation: interference 420ms steps(1);
+  }
+  #secret span::after {
+    animation-direction: reverse;
+  }
+}
+@keyframes interference {
+  0%,
+  42% {
+    transform: translateX(-0.55em);
+    clip-path: inset(35% 0 32%);
+  }
+  16%,
+  64% {
+    transform: translateX(0.36em);
+    clip-path: inset(52% 0 26%);
+  }
+  30%,
+  78% {
+    transform: translateX(-0.24em);
+    clip-path: inset(18% 0 62%);
+  }
 }
 #needle {
   position: absolute;
