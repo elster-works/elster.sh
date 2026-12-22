@@ -210,9 +210,18 @@ h2 {
   }
   #empty {
     margin: 0;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        opacity 160ms ease,
+        visibility 160ms;
+    }
     font:
       400 clamp(17px, 1.45vw, 23px) / 1.45 "Elster Orbit",
       sans-serif;
+  }
+  #empty[aria-hidden="true"] {
+    opacity: 0;
+    visibility: hidden;
   }
   .project {
     display: flex;
@@ -224,11 +233,11 @@ h2 {
   .bit {
     position: relative;
     left: calc((1 - var(--signal)) * var(--slip) * 1.6em);
-    opacity: clamp(0, (var(--signal) - var(--t)) * 9, 1);
+    opacity: clamp(0, (var(--signal) - var(--t)) * 4, 1);
   }
   .logo,
   .actions {
-    opacity: clamp(0, (var(--signal) - 0.7) * 5, 1);
+    opacity: clamp(0, (var(--signal) - 0.55) * 3, 1);
   }
 }
 
@@ -302,7 +311,7 @@ h2 {
   height: 58px;
   background: var(--ew-sun);
 }
-html:not([data-js]) :is(#dial, #needle, #reading, .scene) {
+html:not([data-js]) :is(#empty, #dial, #needle, #reading, .scene) {
   display: none;
 }
 

@@ -82,7 +82,7 @@ vec4 scene(vec2 p) {
   float quiet = smoothstep(50., 150., p.y)
     * mix(1., smoothstep(.0, .05, abs(p.y / h - .475)), 1. - smoothstep(170., 260., abs(p.x - w / 2.)));
   speck *= mix(.3, 1., quiet);
-  t = mix(t, vec4(speck, 0, 0, step(.992, noise) * .4 * step(.5, quiet)), smoothstep(0., 1., loss) * .82);
+  t = mix(t, vec4(speck, 0, 0, step(.992, noise) * .4 * step(.5, quiet)), loss * .82);
   return t;
 }
 `

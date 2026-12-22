@@ -16,6 +16,7 @@ const LOWEST = 300
 const HIGHEST = 5000
 /** The dial pulls into a station from this far away, in kHz. */
 const CAPTURE = 230
+const FADE = 360
 
 const root = document.documentElement
 const dial = document.querySelector<HTMLElement>("#dial")!
@@ -67,7 +68,7 @@ function split(parent: Element, separator: string) {
       const bit = document.createElement("span")
       bit.className = "bit"
       bit.textContent = part
-      bit.style.setProperty("--t", (0.3 + Math.random() * 0.55).toFixed(2))
+      bit.style.setProperty("--t", (0.25 + Math.random() * 0.45).toFixed(2))
       bit.style.setProperty("--slip", (Math.random() * 2 - 1).toFixed(2))
       if (!separator) bit.ariaHidden = "true"
       return index && separator ? [separator, bit] : [bit]
@@ -80,6 +81,8 @@ let khz = stationAtLocation().khz
 let target: number | undefined
 let speed = 0
 let held = false
+let wheel = 0
+let wheelDirection = 0
 let pixels = 0.2
 let current: Station | undefined
 
@@ -118,7 +121,7 @@ function camera() {
 
 function signalOf(station: Station) {
   const away = Math.abs(khz - station.khz)
-  const t = Math.min(1, Math.max(0, (away - 12) / 250))
+  const t = Math.min(1, Math.max(0, (away - 12) / FADE))
   return 1 - t * t * (3 - 2 * t)
 }
 
@@ -170,18 +173,20 @@ function render() {
   )
 }
 
+let limits: number[]
 function layout() {
   const span = listed.at(-1)!.khz - listed[0].khz
   pixels = (Math.min(innerWidth / 2, 720) * 0.88) / span
+  limits = listed.map(({ link }) => innerWidth / 2 - link!.offsetWidth / 2 - 6)
   scale.style.setProperty("--pixels", `${pixels}px`)
   show()
 }
 
 function show() {
   // Hold a name at the edge of the screen for a moment instead of cutting it.
-  for (const { link, khz: at } of listed) {
+  for (const [index, { link, khz: at }] of listed.entries()) {
     const x = (at - khz) * pixels
-    const limit = innerWidth / 2 - link!.offsetWidth / 2 - 6
+    const limit = limits[index]
     const pinned = Math.min(limit, Math.max(-limit, x)) - x
     link!.style.marginLeft = `${Math.min(56, Math.max(-56, pinned))}px`
   }
@@ -199,7 +204,9 @@ function show() {
   needle.ariaValueText = `${Math.round(khz)} kilohertz, ${
     signal > 0.9 ? near.name : "static"
   }`
-  empty.hidden = signal > 0 || held || target !== undefined
+  empty.ariaHidden = String(
+    signal > 0.25 || held || wheel !== 0 || target !== undefined,
+  )
   tuneSound({
     station: stations.indexOf(near),
     signal,
@@ -217,7 +224,7 @@ function show() {
       status.textContent = `${locked.name}, ${locked.khz} kilohertz`
       if (
         location.pathname !== locked.path &&
-        (target === undefined || target === locked.khz)
+        (wheel || target === undefined || target === locked.khz)
       )
         history.replaceState(null, "", locked.path + location.search)
     }
@@ -225,7 +232,13 @@ function show() {
   dirty = true
 }
 
+function cancelWheel() {
+  window.clearTimeout(wheel)
+  wheel = 0
+}
+
 function tune(to: number) {
+  cancelWheel()
   root.dataset.tuned = "true"
   if (reduced.matches) {
     khz = to
@@ -245,23 +258,24 @@ function step(direction: number) {
   if (next) tune(next.khz)
 }
 
-function settle() {
-  const near = nearest()
-  if (Math.abs(khz - near.khz) < CAPTURE) tune(near.khz)
+function settle(at: number) {
+  const near = nearest(at)
+  if (Math.abs(at - near.khz) < CAPTURE) tune(near.khz)
   show()
 }
 
 // The dial can rest between stations after a slow turn. A flick, a drag along
 // the shore and the wheel all carry on to the next one.
-function release(direction: number) {
+function release(direction: number, at = khz) {
   const ahead = listed.some((station) =>
-    direction > 0 ? station.khz > khz : station.khz < khz,
+    direction > 0 ? station.khz > at : station.khz < at,
   )
-  if (direction && ahead && Math.abs(khz - nearest().khz) > 40) step(direction)
-  else settle()
+  if (direction && ahead && Math.abs(at - nearest(at).khz) > 40) step(direction)
+  else settle(at)
 }
 
 function move(delta: number) {
+  cancelWheel()
   target = undefined
   speed = 0
   khz = Math.min(HIGHEST, Math.max(LOWEST, khz + delta))
@@ -277,6 +291,7 @@ for (const surface of [dial, canvas]) {
   let travelled = 0
   surface.addEventListener("pointerdown", (event) => {
     if (event.button) return
+    cancelWheel()
     last = event.clientX
     when = event.timeStamp
     velocity = travelled = 0
@@ -318,8 +333,6 @@ for (const surface of [dial, canvas]) {
   surface.addEventListener("dragstart", (event) => event.preventDefault())
 }
 
-let wheel = 0
-let turned = 0
 addEventListener(
   "wheel",
   (event) => {
@@ -328,15 +341,28 @@ addEventListener(
       Math.abs(event.deltaX) > Math.abs(event.deltaY)
         ? event.deltaX
         : event.deltaY
-    turned += delta
-    held = true
-    move(Math.max(-160, Math.min(160, delta * 1.4)))
+    if (!delta || held) return
+    const unit =
+      event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1
+    const amount = Math.max(-160, Math.min(160, delta * unit * 1.4))
+    // Accumulate trackpad events between frames. A new gesture takes over
+    // from the visible needle, even mid-glide.
+    const continuing = wheel && Math.sign(amount) === wheelDirection
+    const base = continuing ? (target ?? khz) : khz
+    if (!continuing) speed = 0
+    wheelDirection = Math.sign(amount)
+    root.dataset.tuned = "true"
     window.clearTimeout(wheel)
     wheel = window.setTimeout(() => {
-      held = false
-      release(Math.sign(turned))
-      turned = 0
+      wheel = 0
+      release(wheelDirection, target ?? khz)
     }, 140)
+    target = Math.min(HIGHEST, Math.max(LOWEST, base + amount))
+    if (reduced.matches) {
+      khz = target
+      target = undefined
+      show()
+    }
   },
   { passive: true },
 )
@@ -347,7 +373,6 @@ document.addEventListener("keydown", (event) => {
   const direction = arrows[event.key]
   if (direction && event.shiftKey) {
     move(direction * 10)
-    empty.hidden = signalOf(nearest()) > 0
   } else if (direction) step(direction)
   else if (event.key === "Home") tune(listed[0].khz)
   else if (event.key === "End") tune(listed.at(-1)!.khz)
@@ -381,16 +406,24 @@ let last = 0
 let printed = 0
 function animate(now: number) {
   requestAnimationFrame(animate)
-  const seconds = Math.min(0.25, (now - last) / 1000)
+  const seconds = Math.min(0.05, (now - last) / 1000)
   last = now
   if (target !== undefined && !held) {
     // Short steps keep the glide the same length on a slow display.
-    const pull = 7.5
+    const pull = wheel ? 22 : 7.5
     const steps = Math.ceil(seconds / 0.008)
     const step = seconds / steps
     for (let i = 0; i < steps; i++) {
       speed += ((target - khz) * pull * pull - 2 * pull * speed) * step
-      khz += speed * step
+      // Even a fast flick should spend several frames crossing the fade.
+      speed = Math.max(-3200, Math.min(3200, speed))
+      const next = khz + speed * step
+      if ((target - next) * (target - khz) <= 0) {
+        khz = target
+        speed = 0
+        break
+      }
+      khz = next
     }
     if (Math.abs(target - khz) < 2 && Math.abs(speed) < 30) {
       khz = target
@@ -415,6 +448,7 @@ new MutationObserver(() => {
   dirty = true
 }).observe(root, { attributeFilter: ["data-ew-theme"] })
 addEventListener("resize", layout)
+void document.fonts.ready.then(layout)
 
 // The page comes on slightly off its station and finds it.
 if (!reduced.matches && signalOf(nearest()) === 1) {
