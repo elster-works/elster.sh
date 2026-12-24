@@ -17,6 +17,10 @@ const HIGHEST = 5000
 /** The dial pulls into a station from this far away, in kHz. */
 const CAPTURE = 230
 const FADE = 360
+/** Glide speeds, in kHz a second, where reception starts to break up and where
+ *  only scraps are left. Settling onto a station stays below the first. */
+const BREAKUP = [1200, 2600]
+const SCRAPS = 0.35
 
 const root = document.documentElement
 const dial = document.querySelector<HTMLElement>("#dial")!
@@ -81,6 +85,8 @@ function split(parent: Element, separator: string) {
 let khz = stationAtLocation().khz
 let target: number | undefined
 let speed = 0
+/** Follows the speed of a glide, with a short lag so reception never jumps. */
+let rush = 0
 let held = false
 let wheel = 0
 let wheelDirection = 0
@@ -123,7 +129,10 @@ function camera() {
 function signalOf(station: Station) {
   const away = Math.abs(khz - station.khz)
   const t = Math.min(1, Math.max(0, (away - 12) / FADE))
-  return 1 - t * t * (3 - 2 * t)
+  // A station the dial races past only flickers through the static.
+  const [from, to] = BREAKUP
+  const r = Math.min(1, Math.max(0, (rush - from) / (to - from)))
+  return (1 - t * t * (3 - 2 * t)) * (1 - (1 - SCRAPS) * r * r * (3 - 2 * r))
 }
 
 let paper: Color
@@ -448,6 +457,8 @@ function animate(now: number) {
   requestAnimationFrame(animate)
   const seconds = Math.min(0.05, (now - last) / 1000)
   last = now
+  const settling = rush > BREAKUP[0]
+  rush += ((held ? 0 : Math.abs(speed)) - rush) * (1 - Math.exp(-seconds * 20))
   if (target !== undefined && !held) {
     // Short steps keep the glide the same length on a slow display.
     const pull = wheel ? 22 : 7.5
@@ -471,7 +482,7 @@ function animate(now: number) {
       speed = 0
     }
     show()
-  }
+  } else if (settling) show()
   sway(seconds)
   meter(seconds)
   if (now - printed >= 1000 / 24 - 2) {
