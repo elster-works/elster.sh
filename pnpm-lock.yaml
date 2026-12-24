@@ -19,6 +19,9 @@ importers:
       '@elster-works/brand':
         specifier: https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d
         version: d0ed0c448499faa4afe51118a26469cf6d0d017d@https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d
+      '@elster-works/funkbild-brand':
+        specifier: https://codeload.github.com/elster-works/funkbild-brand/tar.gz/bb86b2229fb460b01627d75dc534504216e9667c
+        version: '@elster-works/alloy-brand@https://codeload.github.com/elster-works/funkbild-brand/tar.gz/bb86b2229fb460b01627d75dc534504216e9667c'
       astro:
         specifier: ^7.2.8
         version: 7.2.8(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@types/node@26.1.0)(yaml@2.9.1)
@@ -267,6 +270,10 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
+
+  '@elster-works/alloy-brand@https://codeload.github.com/elster-works/funkbild-brand/tar.gz/bb86b2229fb460b01627d75dc534504216e9667c':
+    resolution: {tarball: https://codeload.github.com/elster-works/funkbild-brand/tar.gz/bb86b2229fb460b01627d75dc534504216e9667c}
+    version: 1.0.0
 
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
@@ -2518,6 +2525,8 @@ snapshots:
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
+
+  '@elster-works/alloy-brand@https://codeload.github.com/elster-works/funkbild-brand/tar.gz/bb86b2229fb460b01627d75dc534504216e9667c': {}
 
   '@emmetio/abbreviation@2.3.3':
     dependencies:

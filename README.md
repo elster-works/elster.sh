@@ -24,17 +24,23 @@ To check a change locally, run `pnpm typecheck`, `pnpm lint`, and `pnpm run buil
 | Path                   | What it does                                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `src/print`            | Prints a scene as halftone dots with WebGL2. A scene is a GLSL function that returns the dot size for each of four inks. |
-| `src/home/shore.ts`    | The shore. `uCam` runs from 0 at the lake to 2 at the last station.                                                      |
+| `src/home/shore.ts`    | The shore. `uCam` runs from 0 at the lake to 3 at the last station.                                                      |
 | `src/home/receiver.ts` | Tuning by drag, wheel, keyboard and link.                                                                                |
-| `src/home/sound.ts`    | The optional soundtrack, one program per station.                                                                        |
+| `src/home/sound.ts`    | The optional soundtrack, Funkbild and Sync share a program.                                                              |
 
 To add a station, add an entry in `getStaticPaths` and a matching `.station` section in `src/pages/[...station].astro`, draw it in `shore.ts` and give it a program in `sound.ts`. Stations must stay in order of frequency. A station that is missing from the scale still works, but nobody will know it is there.
 
-Funkbild's logo in `src/pages/index.astro` is a copy of `icons/mark.svg` in [alloy-brand](https://github.com/elster-works/alloy-brand), so change both together.
+Funkbild and Funkbild Sync import [icons/mark.svg](https://github.com/elster-works/funkbild-brand/blob/main/icons/mark.svg) from the pinned `@elster-works/funkbild-brand` dependency. Until Sync has a release, the red tile is missing from its logo and hangs from the crane in `shore.ts`. When it ships, remove the `#funkbild-sync .signal` rule in `home.css` and the load from the crane.
 
 Without JavaScript the stations stack into a plain page. Without WebGL2 the text and controls work on an empty background. With reduced motion the dial jumps and nothing moves by itself.
 
 ## Brand assets
+
+The Funkbild mark check compares the pinned SVG with upstream daily. If it changes, review the Sync tile and crane, then update the dependency with the new full commit SHA and commit both package files.
+
+```sh
+pnpm add "@elster-works/funkbild-brand@https://codeload.github.com/elster-works/funkbild-brand/tar.gz/<commit>"
+```
 
 The pinned `@elster-works/brand` dependency supplies Orbit, Mono, the magpie, favicon, Orbit license and [color tokens](https://github.com/elster-works/brand/tree/main/tokens). Astro embeds both web fonts, then generates `/magpie.svg` and `/fonts/ElsterOrbit-OFL.txt`. `src/print/magpie.ts` holds the magpie taken apart, so its wings can beat in the last scene. The header draws the same parts and holds still. If the brand artwork changes, change it there too. We keep a copy of the brand favicon in `public/favicon.svg` so T3 Code can find it before the site is built.
 

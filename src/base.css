@@ -52,7 +52,7 @@ button {
 }
 a:hover,
 button:hover {
-  color: var(--accent);
+  color: var(--ew-accent);
 }
 :focus-visible {
   outline: 2px solid currentColor;

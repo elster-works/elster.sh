@@ -1,6 +1,6 @@
 import { createPrint, readColor, type Color } from "../print/print"
 import { shore } from "./shore"
-import { toggleSound, tuneSound } from "./sound"
+import { readLevels, toggleSound, tuneSound } from "./sound"
 
 interface Station {
   path: string
@@ -170,6 +170,7 @@ function render() {
       uFrame: frame % 4096,
       uLock: lock,
       uFlight: reduced.matches ? 0 : 1,
+      uSwing: swing,
     },
   )
 }
@@ -177,7 +178,8 @@ function render() {
 let limits: number[]
 function layout() {
   const span = listed.at(-1)!.khz - listed[0].khz
-  pixels = (Math.min(innerWidth / 2, 720) * 0.88) / span
+  // Leave room for adjacent project names even when one sticks to the edge.
+  pixels = Math.max(0.15, (Math.min(innerWidth / 2, 720) * 0.88) / span)
   limits = listed.map(({ link }) => innerWidth / 2 - link!.offsetWidth / 2 - 6)
   scale.style.setProperty("--pixels", `${pixels}px`)
   show()
@@ -209,7 +211,7 @@ function show() {
     signal > 0.25 || held || wheel !== 0 || target !== undefined,
   )
   tuneSound({
-    station: stations.indexOf(near),
+    station: near.section.id,
     signal,
     offset: khz - near.khz,
   })
@@ -403,6 +405,42 @@ audio.onclick = async () => {
   document.querySelector("#state")!.textContent = playing ? "on" : "off"
 }
 
+// Bars jump up with the sound and fall back more slowly.
+const bars = [...audio.querySelectorAll<HTMLElement>(".wave i")]
+const heights = bars.map(() => 0)
+function meter(seconds: number) {
+  const levels = reduced.matches ? undefined : readLevels(bars.length)
+  for (const [index, bar] of bars.entries()) {
+    if (!levels) {
+      heights[index] = 0
+      bar.style.height = ""
+      continue
+    }
+    const change = levels[index] - heights[index]
+    heights[index] += change * (1 - Math.exp(-seconds * (change > 0 ? 30 : 7)))
+    bar.style.height = `${(2 + heights[index] * 20).toFixed(1)}px`
+  }
+}
+
+// Travelling along the shore swings the load on the crane, which then settles.
+let swing = 0
+let swingSpeed = 0
+let place = camera()
+let pace = 0
+function sway(seconds: number) {
+  const now = camera()
+  if (reduced.matches || !seconds) {
+    swing = swingSpeed = pace = 0
+    place = now
+    return
+  }
+  const next = (now - place) / seconds
+  swingSpeed += (next - pace) * 0.42 - (swing * 6 + swingSpeed * 1.1) * seconds
+  swing = Math.max(-0.45, Math.min(0.45, swing + swingSpeed * seconds))
+  place = now
+  pace = next
+}
+
 // The water runs at 24 frames a second. Tuning runs as fast as the display.
 let last = 0
 let printed = 0
@@ -434,6 +472,8 @@ function animate(now: number) {
     }
     show()
   }
+  sway(seconds)
+  meter(seconds)
   if (now - printed >= 1000 / 24 - 2) {
     if (!reduced.matches) {
       elapsed += Math.min(0.1, (now - printed) / 1000)

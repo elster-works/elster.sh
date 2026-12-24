@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@elster-works/brand": "https://codeload.github.com/elster-works/brand/tar.gz/d0ed0c448499faa4afe51118a26469cf6d0d017d",
+    "@elster-works/funkbild-brand": "https://codeload.github.com/elster-works/funkbild-brand/tar.gz/bb86b2229fb460b01627d75dc534504216e9667c",
     "astro": "^7.2.8"
   },
   "devDependencies": {

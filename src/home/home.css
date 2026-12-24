@@ -1,10 +1,5 @@
 :root {
-  --accent: var(--ew-accent);
   --dial: clamp(88px, 13vh, 116px);
-}
-/* Funkbild has red as its only accent. By day the darker red stays readable. */
-[data-station="funkbild"]:not([data-ew-theme="day"]) {
-  --accent: var(--ew-sun);
 }
 
 body {
@@ -66,23 +61,12 @@ header {
 }
 .wave i:nth-child(even) {
   height: 11px;
-  animation-delay: -0.6s;
 }
 .wave i:nth-child(3) {
   height: 18px;
-  animation-delay: -0.3s;
 }
 .wave i:nth-child(5) {
   height: 15px;
-  animation-delay: -0.9s;
-}
-[aria-pressed="true"] .wave i {
-  animation: pulse 1.1s infinite;
-}
-@keyframes pulse {
-  50% {
-    transform: scaleY(0.25);
-  }
 }
 
 /* Stations. Without scripting they stack and read as a plain page. */
@@ -124,30 +108,75 @@ h2 {
   letter-spacing: 0.24em;
   margin-bottom: 0.42em;
 }
-.actions {
-  display: flex;
-  gap: 2.4em;
-  margin-top: 1.5em;
+.project {
+  display: grid;
+  grid-template-columns: 1fr clamp(260px, 26vw, 430px);
+  align-items: center;
+  gap: 4vw;
+}
+#funkbild-sync h2 {
+  font-size: min(4.7vw, 11vh);
+}
+#funkbild-sync p + p {
+  margin-top: 0.8em;
+}
+/* The crane on the shore still holds this tile. */
+#funkbild-sync .signal {
+  fill: var(--ew-surface);
+  stroke: var(--ew-sun);
+  stroke-width: 1.6;
+  stroke-dasharray: 3.4 2.6;
+}
+.source,
+.setup h3 {
   font: var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.actions a {
+.project .source {
+  display: inline-block;
+  margin-top: 1em;
   padding-block: 14px;
   text-underline-offset: 0.5em;
 }
-.actions a:first-child {
-  color: var(--accent);
+.setup h3 {
+  margin: 0 0 0.8em;
 }
-/* The proportions of the Funkbild wordmark: the tip of the reflection hangs
-   below the baseline. */
+.setup h3,
+.setup a:hover {
+  color: var(--funkbild-accent);
+}
+.setup a {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: max(44px, 2.8em);
+  border-top: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  text-decoration: none;
+}
+.setup small {
+  margin-left: auto;
+  font: var(--mono);
+  font-size: 0.72em;
+}
+.setup a::after {
+  content: "";
+  width: 0.48em;
+  height: 0.48em;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  background: linear-gradient(
+    135deg,
+    transparent 44%,
+    currentColor 45% 55%,
+    transparent 56%
+  );
+}
 .logo {
-  height: 0.98em;
-  margin-right: 0.36em;
-  vertical-align: -0.16em;
-}
-.logo path + path {
-  fill: var(--ew-sun);
+  height: 1.14em;
+  width: 1.14em;
+  margin-right: 0.26em;
+  vertical-align: -0.22em;
 }
 #status {
   position: absolute;
@@ -224,9 +253,7 @@ h2 {
     visibility: hidden;
   }
   .project {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    align-content: center;
     padding-block: 0 calc((100svh - var(--dial)) * 0.2);
   }
   /* Each letter or word needs a slightly different signal to come through. */
@@ -236,7 +263,8 @@ h2 {
     opacity: clamp(0, (var(--signal) - var(--t)) * 4, 1);
   }
   .logo,
-  .actions {
+  .source,
+  .setup {
     opacity: clamp(0, (var(--signal) - 0.55) * 3, 1);
   }
 }
@@ -303,7 +331,10 @@ h2 {
   text-transform: uppercase;
 }
 #scale a[aria-current] {
-  color: var(--accent);
+  color: var(--ew-accent);
+}
+#scale a[href^="/funkbild"]:is([aria-current], :hover) {
+  color: var(--funkbild-accent);
 }
 /* Two scan lines slip out of register when the hidden station comes in. */
 #secret {
@@ -325,7 +356,7 @@ h2 {
   transform: translateX(0.12em);
 }
 #secret span::after {
-  color: var(--accent);
+  color: var(--ew-accent);
   clip-path: inset(63% 0 26%);
   transform: translateX(-0.08em);
 }
@@ -374,6 +405,7 @@ html:not([data-js]) :is(#empty, #dial, #needle, #reading, .scene) {
   h2 {
     font-size: min(9.4vw, 9vh);
   }
+
   [data-js] {
     #elster {
       padding-top: calc((100svh - var(--dial)) * 0.42);
@@ -382,26 +414,92 @@ html:not([data-js]) :is(#empty, #dial, #needle, #reading, .scene) {
       max-width: 27ch;
       text-wrap: balance;
     }
-    .project {
-      justify-content: flex-start;
-      padding-top: calc((100svh - var(--dial)) * 0.26);
-      padding-bottom: 0;
-    }
   }
 }
-/* A phone on its side. */
+@media (max-aspect-ratio: 1/1), (max-width: 800px) and (height > 520px) {
+  .project {
+    grid-template-columns: 1fr;
+    gap: 2vh;
+  }
+  #funkbild-sync h2 {
+    font-size: min(6.7vw, 9vh);
+  }
+  [data-js] .project {
+    padding-block: 74px 22vh;
+  }
+  /* Leave the sky below the text to the crane. */
+  [data-js] #funkbild-sync {
+    align-content: start;
+    padding-block: clamp(76px, 13vh, 170px) 0;
+  }
+  .setup {
+    max-width: 34ch;
+  }
+}
+/* Keep the guides above the dial on short screens. */
+@media (max-height: 740px) and (max-width: 800px) {
+  .setup small,
+  .setup a::after {
+    display: none;
+  }
+  .setup {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    font-size: 0.9em;
+  }
+  .setup h3 {
+    width: 100%;
+    margin: 0;
+  }
+  .setup a {
+    border: 0;
+    text-decoration: underline;
+  }
+  .project .source {
+    margin-top: 0;
+  }
+}
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   [data-js] .project {
-    padding-left: calc(var(--edge) + 84px);
-  }
-  .station {
+    padding-block: 66px 0;
+    align-content: start;
+    grid-template-columns: 1fr 30%;
     font-size: 15px;
   }
   h2 {
     margin-bottom: 0.3em;
   }
-  .actions {
-    margin-top: 0.6em;
+  /* Three lines fit between the title and the water, beside the crane. */
+  #funkbild-sync {
+    grid-template-columns: 1fr;
+  }
+  #funkbild-sync p {
+    max-width: 52vw;
+  }
+  #funkbild-sync p + p {
+    display: inline-block;
+    margin: 0 1.2em 0 0;
+  }
+  #funkbild-sync .source {
+    margin-top: 0;
+  }
+  .setup {
+    display: block;
+  }
+  .setup a {
+    min-height: 36px;
+  }
+  [data-station="funkbild"] .scene {
+    mask-image: linear-gradient(transparent 65%, black 100%);
+  }
+}
+@media (max-width: 360px) {
+  #funkbild-sync {
+    font-size: 15px;
+  }
+  #dial {
+    font-size: 12px;
   }
 }
 @media (max-width: 480px) {
@@ -411,10 +509,5 @@ html:not([data-js]) :is(#empty, #dial, #needle, #reading, .scene) {
   #audio {
     justify-content: center;
     width: 44px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wave i {
-    animation: none !important;
   }
 }

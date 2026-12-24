@@ -13,8 +13,8 @@ interface Program {
   partials: [number, number]
 }
 
-const programs: Program[] = [
-  {
+const programs: Record<string, Program> = {
+  elster: {
     length: 41,
     lift: 0,
     partials: [2.013, 3.97],
@@ -30,9 +30,8 @@ const programs: Program[] = [
       [29, 440, 0.019, 1.25],
     ],
   },
-  // The logo as a radio picture. Each line starts with a sync pip, then a tone
-  // that is higher the wider the logo is there.
-  {
+  // Funkbild and Sync share a transmission.
+  funkbild: {
     length: 16,
     lift: 300,
     partials: [2, 3],
@@ -43,8 +42,8 @@ const programs: Program[] = [
       [line + 0.14, 750 + 400 * width, 0.009, 0.15],
     ]),
   },
-  { length: 0, lift: -700, partials: [1, 1], strikes: [] },
-]
+  seven: { length: 0, lift: -700, partials: [1, 1], strikes: [] },
+}
 
 const MORSE: Record<string, string> = {
   A: ".-",
@@ -120,6 +119,11 @@ function createSoundscape() {
   const master = context.createGain()
   master.gain.value = 0
   master.connect(context.destination)
+  // The meter hears what the speakers do, including the fades.
+  const analyser = context.createAnalyser()
+  analyser.fftSize = 4096
+  analyser.smoothingTimeConstant = 0
+  master.connect(analyser)
   // Everything a station sends fades with the signal. The static does not.
   const carrier = context.createGain()
   carrier.connect(master)
@@ -186,7 +190,7 @@ function createSoundscape() {
 
   const bells = context.createGain()
   bells.connect(carrier)
-  const channels = programs.map((program) => {
+  const channels = Object.entries(programs).map(([id, program]) => {
     const source = context.createBufferSource()
     source.buffer = renderPhrase(context, program)
     source.loop = true
@@ -195,7 +199,7 @@ function createSoundscape() {
     channel.gain.value = 0
     source.connect(channel).connect(bells)
     source.start()
-    return channel.gain
+    return { id, gain: channel.gain }
   })
   const delay = context.createDelay()
   delay.delayTime.value = 0.68
@@ -216,17 +220,18 @@ function createSoundscape() {
     // to silence as the dial reaches the station.
     whistle.frequency.setTargetAtTime(60 + Math.abs(offset) * 9, now, 0.02)
     pitch.gain.setTargetAtTime(signal * loss * 0.05, now, 0.04)
-    for (const [index, gain] of channels.entries())
-      gain.setTargetAtTime(index === station ? 1 : 0, now, 0.12)
-    const ratio = 2 ** (programs[station].lift / 1200)
+    const id = station === "funkbild-sync" ? "funkbild" : station
+    for (const channel of channels)
+      channel.gain.setTargetAtTime(channel.id === id ? 1 : 0, now, 0.12)
+    const ratio = 2 ** (programs[id].lift / 1200)
     for (const [index, frequency] of drone.entries())
       frequency.setTargetAtTime(voices[index][0] * ratio, now, 0.2)
   }
-  return { context, master, tune }
+  return { context, master, analyser, tune }
 }
 
 export interface Reception {
-  station: number
+  station: string
   /** 0 between stations, 1 on one. */
   signal: number
   /** Distance to the station in kHz. */
@@ -236,11 +241,34 @@ export interface Reception {
 let sound: ReturnType<typeof createSoundscape> | undefined
 let stop: number | undefined
 let playing = false
-let reception: Reception = { station: 0, signal: 1, offset: 0 }
+let reception: Reception = { station: "elster", signal: 1, offset: 0 }
 
 export function tuneSound(next: Reception) {
   reception = next
   if (playing) sound?.tune(next)
+}
+
+// Bands widen with pitch, from the lowest drone up to the top of the static.
+const FLOOR = -72
+const CEILING = -30
+let spectrum: Float32Array<ArrayBuffer> | undefined
+
+/** Loudness of each band from 0 to 1, or nothing while the sound is off. */
+export function readLevels(bands: number) {
+  if (!playing || !sound) return
+  const { analyser, context } = sound
+  spectrum ??= new Float32Array(analyser.frequencyBinCount)
+  analyser.getFloatFrequencyData(spectrum)
+  const width = context.sampleRate / analyser.fftSize
+  const edge = (band: number) =>
+    Math.round((45 * (2500 / 45) ** (band / bands)) / width)
+  return Array.from({ length: bands }, (_, band) => {
+    let power = 0
+    for (let bin = edge(band); bin < edge(band + 1); bin++)
+      power += 10 ** (spectrum![bin] / 10)
+    const level = (10 * Math.log10(power) - FLOOR) / (CEILING - FLOOR)
+    return Math.min(1, Math.max(0, level))
+  })
 }
 
 export async function toggleSound() {

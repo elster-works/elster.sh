@@ -1,0 +1,24 @@
+name: Check Funkbild mark
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare pinned and upstream artwork
+        run: |
+          ref=$(jq -er '.dependencies["@elster-works/funkbild-brand"] | split("/") | last' package.json)
+          base=https://raw.githubusercontent.com/elster-works/funkbild-brand
+          curl -fsSL --retry 3 "$base/$ref/icons/mark.svg" -o pinned.svg
+          curl -fsSL --retry 3 "$base/main/icons/mark.svg" -o upstream.svg
+          diff -u pinned.svg upstream.svg

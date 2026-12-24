@@ -1,4 +1,6 @@
 ---
+import FunkbildMark from "@elster-works/funkbild-brand/icons/mark.svg"
+import palette from "@elster-works/funkbild-brand/tokens/palette.json"
 import Page from "../layouts/Page.astro"
 import Magpie from "../layouts/Magpie.astro"
 import ThemeButton from "../layouts/ThemeButton.astro"
@@ -7,8 +9,9 @@ import "../home/home.css"
 export function getStaticPaths() {
   const elster = { id: "elster", name: "Elster Works", khz: 512, path: "/" }
   const funkbild = { id: "funkbild", name: "Funkbild", khz: 2552, path: "/funkbild" }
+  const sync = { id: "funkbild-sync", name: "Funkbild Sync", khz: 3576, path: "/funkbild-sync" }
   const seven = { id: "seven", name: "Seven", khz: 4625, path: "/seven" }
-  const stations = { elster, funkbild, seven }
+  const stations = { elster, funkbild, sync, seven }
   return Object.values(stations).map(({ path }) => ({
     params: { station: path.slice(1) || undefined },
     props: { stations, path },
@@ -16,11 +19,13 @@ export function getStaticPaths() {
 }
 
 const { stations, path } = Astro.props
-const { elster, funkbild, seven } = stations
-const listed = [elster, funkbild]
+const { elster, funkbild, sync, seven } = stations
+const listed = [elster, funkbild, sync]
 function attributes({ id, path, khz, name }: typeof elster) {
   return { id, "data-path": path, "data-khz": khz, "data-name": name }
 }
+// Use the higher-contrast text red on the light background.
+const accent = { "--funkbild-accent": `light-dark(var(--ew-accent), ${palette.dark.red})` }
 const thousands = [1000, 2000, 3000, 4000, 5000]
 ---
 <Page path={path} title="Elster Works" description="Open-source software by Michael (Zekurio)." image="/og.png">
@@ -34,18 +39,30 @@ const thousands = [1000, 2000, 3000, 4000, 5000]
     </button>
     <ThemeButton />
   </header>
-  <main>
+  <main style={accent}>
     <section class="station" {...attributes(elster)}>
       <h1 id="title">Elster Works</h1>
       <p id="studio">Open-source software by <a href="https://zekurio.me">Michael</a>. The code is on <a href="https://github.com/elster-works">GitHub</a>.</p>
     </section>
     <section class="station project" {...attributes(funkbild)}>
-      <!-- The logo is icons/mark.svg from elster-works/alloy-brand. -->
-      <h2><svg class="logo" viewBox="2 8 60 51" aria-hidden="true"><path fill="currentColor" d="M2 25H62L42 33H35L49 38 29 44 41 48 16 59 26 49 12 44 31 38Z" /><path d="M20 20a12 12 0 0 1 24 0Z" /></svg>Funkbild</h2>
-      <p>A home for your game clips and screenshots, on a server you run. Upload, trim and share them without Medal.tv.</p>
-      <div class="actions">
-        <a href="https://github.com/elster-works/funkbild#server">Install Funkbild</a>
-        <a href="https://github.com/elster-works/funkbild" target="_blank">Source</a>
+      <div>
+        <h2><FunkbildMark class="logo" aria-hidden="true" />Funkbild</h2>
+        <p>A home for your game clips and screenshots, on a server you run. Upload, trim and share them without Medal.tv.</p>
+        <a class="source" href="https://github.com/elster-works/funkbild" target="_blank">Source</a>
+      </div>
+      <div class="setup">
+        <h3>Server setup</h3>
+        <a href="https://github.com/elster-works/funkbild#nixos" target="_blank">NixOS<small>Module</small></a>
+        <a href="https://github.com/elster-works/funkbild#docker-compose" target="_blank">Docker Compose<small>YAML</small></a>
+        <a href="https://github.com/elster-works/funkbild/blob/main/docs/setup.md" target="_blank">First run<small>Accounts</small></a>
+      </div>
+    </section>
+    <section class="station project" {...attributes(sync)}>
+      <div>
+        <h2><FunkbildMark class="logo" aria-hidden="true" />Funkbild Sync</h2>
+        <p>A desktop app that sends your recordings to Funkbild as private drafts, and brings the originals to your other computers.</p>
+        <p>Still under construction, no release yet.</p>
+        <a class="source" href="https://github.com/elster-works/funkbild-sync" target="_blank">Source</a>
       </div>
     </section>
     <section class="station" {...attributes(seven)}>
@@ -54,7 +71,7 @@ const thousands = [1000, 2000, 3000, 4000, 5000]
     <p id="empty" aria-hidden="true">Only static here. Keep turning.</p>
     <p id="status" role="status"></p>
   </main>
-  <nav id="dial" aria-label="Stations">
+  <nav style={accent} id="dial" aria-label="Stations">
     <div id="scale">
       <div class="ticks" aria-hidden="true"></div>
       {thousands.map((khz) => <span class="thousand" style={`--khz:${khz}`} aria-hidden="true">{khz}</span>)}
